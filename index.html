@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BEXE</title>
 <style>
-/*#BLOC:style*/
 * { box-sizing: border-box; }
 body { margin: 0; padding: 12px; background: #121212; color: #e5e7eb; font: 15px system-ui, sans-serif; }
 main { max-width: 640px; margin: 0 auto; }
@@ -28,7 +27,6 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 .item:first-child { border-top: 0; }
 .item .row { margin: 0; }
 .item .row > * { flex: 1; margin-top: 6px; }
-/*#FIN:style*/
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
@@ -65,7 +63,6 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 </head>
 <body>
 <main>
-<!--#BLOC:interface-->
 <h1>Bexe</h1>
 
 <details id="boxGit">
@@ -75,7 +72,6 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
   <label class="check"><input type="checkbox" id="public" checked> Dépôt public : téléchargement direct (le code est visible de tous)</label>
 </details>
 
-<!--#BLOC:projets-boutons-->
 <div class="row">
   <button id="listBtn" class="alt">Mes projets</button>
   <button id="newBtn" class="alt">Nouveau projet</button>
@@ -88,9 +84,7 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
   <label class="check" id="keepIconRow"><input type="checkbox" id="keepIcon" checked> Garder l'icône actuelle</label>
   <div id="keptFiles"></div>
 </section>
-<!--#FIN:projets-boutons-->
 
-<!--#BLOC:ia-boutons-->
 <section>
   <label for="name">Nom de l'application (son dépôt est créé automatiquement)</label>
   <input type="text" id="name" placeholder="Obligatoire, ex : Bexe">
@@ -106,7 +100,6 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 </section>
 <button id="aiUndo" class="alt" hidden>Annuler le remplissage</button>
 <p id="aiMsg" hidden></p>
-<!--#FIN:ia-boutons-->
 
 <section>
   <label for="py">Code Python ({{HTML_PAGE}} reçoit le HTML)</label>
@@ -143,11 +136,9 @@ pywebview</textarea>
   <a id="runLink" class="btn alt" target="_blank" rel="noopener" hidden>Voir sur GitHub</a>
   <button id="copyErr" class="alt" hidden>Copier l'erreur pour l'IA</button>
 </section>
-<!--#FIN:interface-->
 </main>
 
 <!-- Fichiers envoyés sur GitHub -->
-<!--#BLOC:workflow-->
 <script type="text/plain" id="tplWorkflow">
 name: Bexe
 on:
@@ -171,9 +162,7 @@ jobs:
         shell: bash
         run: gh release create "build-${{ github.run_number }}" out/* --title "Build ${{ github.run_number }}" --notes "Bexe" --target "${{ github.sha }}"
 </script>
-<!--#FIN:workflow-->
 
-<!--#BLOC:buildpy-->
 <script type="text/plain" id="tplBuild">
 import ast
 import json
@@ -268,10 +257,8 @@ if cfg["onefile"]:
 else:
     shutil.make_archive(str(out / name), "zip", "dist", name)
 </script>
-<!--#FIN:buildpy-->
 
 <script>
-/*#BLOC:defauts*/
 const DEFAULT_PY = `import threading
 from flask import Flask, Response
 import webview
@@ -299,9 +286,7 @@ const DEFAULT_HTML = `<!DOCTYPE html>
   <h2>Application prête</h2>
 </body>
 </html>`;
-/*#FIN:defauts*/
 
-/*#BLOC:memoire*/
 const $ = id => document.getElementById(id);
 const TEXTS = ['token', 'name', 'py', 'html', 'reqs', 'hidden', 'extra'];
 const CHECKS = ['public', 'onefile', 'windowed'];
@@ -324,9 +309,7 @@ try {
 
 document.addEventListener('input', save);
 $('boxGit').open = !$('token').value;
-/*#FIN:memoire*/
 
-/*#BLOC:github*/
 async function gh(path, method = 'GET', body) {
   const res = await fetch('https://api.github.com' + path, {
     method,
@@ -377,6 +360,25 @@ async function canWritePage(full) {
   if (await readFile(full, 'index.html') === null) return true;
   const config = await readFile(full, 'build/config.json');
   return Boolean(config && /"bexePage":\s*true/.test(config));
+}
+// Répare les barres verticales abîmées par un copier-coller ; le caractère est écrit par son code pour ne pas être abîmé à son tour
+function repairPaste(text) {
+  const pipe = String.fromCharCode(124);
+  return text.split('\\vert{}\\vert{}').join(pipe + pipe).split('\\vert{}').join(pipe);
+}
+// Renvoie un message si le code est visiblement cassé, sinon une chaîne vide
+function checkProject(py, html) {
+  if (py.includes('\\vert')) return 'Le Python contient encore « \\vert » : une barre verticale a été abîmée par un copier-coller. Remplace-la à la main.';
+  if (html.includes('\\vert')) return 'Le HTML contient encore « \\vert » : une barre verticale a été abîmée par un copier-coller. Remplace-la à la main.';
+  for (const found of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\b(src|type)\s*=/i.test(found[1])) continue;
+    try {
+      new Function(found[2]);
+    } catch (e) {
+      return 'Erreur de syntaxe JavaScript dans le HTML : ' + e.message;
+    }
+  }
+  return '';
 }
 
 // N'importe quelle image -> PNG carré 256x256, sans déformation (fond transparent)
@@ -465,9 +467,7 @@ async function pushFiles(full, branch, files, iconFile, attached) {
   await gh(`${full}/git/refs/heads/${branch}`, 'PATCH', { sha: commit.sha });
   return commit.sha;
 }
-/*#FIN:github*/
 
-/*#BLOC:projets*/
 const PROJECT_FILES = ['build/config.json', 'build/app.py', 'build/build.py', '.github/workflows/bexe.yml'];
 let project = null; // projet ouvert : { name, sha, icon, files }
 let cleanState = '';
@@ -680,9 +680,7 @@ if (!cleanState) cleanState = snapshot();
 showProject();
 $('listBtn').addEventListener('click', listProjects);
 $('newBtn').addEventListener('click', newProject);
-/*#FIN:projets*/
 
-/*#BLOC:compilation*/
 function show(status, log = '') {
   $('result').hidden = false;
   $('status').textContent = status;
@@ -747,7 +745,11 @@ async function build() {
   if (!$('token').value.trim()) { $('boxGit').open = true; return show('Ajoute ton token GitHub.'); }
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) return show('Nom obligatoire : lettres, chiffres, - ou _ (sans espaces).');
   if (!$('py').value.trim()) return show('Le code Python est vide.');
-  const secret = /gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/;
+  $('py').value = repairPaste($('py').value);
+  $('html').value = repairPaste($('html').value);
+  const problem = checkProject($('py').value, $('html').value);
+  if (problem) return show('Code à corriger avant la compilation', problem);
+  const secret = new RegExp('gh[pousr]_[A-Za-z0-9]{30,}' + String.fromCharCode(124) + 'github_pat_[A-Za-z0-9_]{30,}');
   if (secret.test($('py').value + $('html').value + $('extra').value)) return show('Un token GitHub est écrit dans le code : retire-le avant de compiler.');
 
   const attached = attachedFiles();
@@ -843,9 +845,7 @@ ${currentCode()}
   $('copyErr').textContent = 'Copié';
   setTimeout(() => $('copyErr').textContent = "Copier l'erreur pour l'IA", 1500);
 });
-/*#FIN:compilation*/
 
-/*#BLOC:ia*/
 const AI_PROMPT = `Je vais compiler notre application en .exe Windows avec mon outil Bexe (PyInstaller).
 Redonne-moi le projet tel que nous l'avons défini, au format ci-dessous.
 
@@ -1053,7 +1053,6 @@ $('aiUndo').addEventListener('click', () => {
   $('aiUndo').hidden = true;
   aiMessage('Anciennes valeurs restaurées.');
 });
-/*#FIN:ia*/
 </script>
 <!-- mastercode:modules:start -->
 <script>
