@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEXE</title>
+<style>
+/*#BLOC:style*/
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px; background: #121212; color: #e5e7eb; font: 15px system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; }
+h1 { margin: 4px 0 12px; font-size: 20px; color: #fbbf24; }
+section, details { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+summary { font-weight: 600; cursor: pointer; }
+label { display: block; font-size: 12px; color: #9ca3af; margin: 10px 0 4px; }
+input[type=text], input[type=password], textarea { width: 100%; background: #101010; color: #f3f4f6; border: 1px solid #333; border-radius: 8px; padding: 10px; font-size: 16px; }
+textarea { height: 180px; font: 12px ui-monospace, monospace; white-space: pre; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #e5e7eb; }
+button, .btn { display: block; width: 100%; padding: 13px; margin-top: 8px; border: 0; border-radius: 10px; background: #f59e0b; color: #000; font-weight: 700; font-size: 15px; text-align: center; text-decoration: none; }
+button:disabled { opacity: .5; }
+.alt { background: #2c2c2c; color: #e5e7eb; }
+.ok { background: #10b981; }
+pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9ca3af; max-height: 260px; overflow: auto; }
+[hidden] { display: none !important; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row button { margin: 0; }
+.item { border-top: 1px solid #2c2c2c; padding: 10px 0; }
+.item:first-child { border-top: 0; }
+.item .row { margin: 0; }
+.item .row > * { flex: 1; margin-top: 6px; }
+/*#FIN:style*/
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+<meta property="og:title" content="BEXE">
+<meta name="twitter:title" content="BEXE">
+<meta name="application-name" content="BEXE">
+<meta name="apple-mobile-web-app-title" content="BEXE">
+<meta name="description" content="Créateur exe python html">
+<meta property="og:description" content="Créateur exe python html">
+<meta name="twitter:description" content="Créateur exe python html">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
+<meta property="og:image" content="https://mekeirish.github.io/BEXE/icon.png">
+<meta name="twitter:image" content="https://mekeirish.github.io/BEXE/icon.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mekeirish.github.io/BEXE/">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
+</head>
+<body>
+<main>
+<!--#BLOC:interface-->
+<h1>Bexe</h1>
+
+<details id="boxGit">
+  <summary>Connexion GitHub</summary>
+  <label for="token">Token (classic : repo + workflow)</label>
+  <input type="password" id="token" autocomplete="off">
+  <label class="check"><input type="checkbox" id="public" checked> Dépôt public : téléchargement direct (le code est visible de tous)</label>
+</details>
+
+<!--#BLOC:projets-boutons-->
+<div class="row">
+  <button id="listBtn" class="alt">Mes projets</button>
+  <button id="newBtn" class="alt">Nouveau projet</button>
+</div>
+<section id="projects" hidden></section>
+<section id="current" hidden>
+  <strong id="currentName"></strong>
+  <label for="change">Ce que je veux changer (ajouté à « Demande IA »)</label>
+  <textarea id="change" style="height:70px; white-space:pre-wrap"></textarea>
+  <label class="check" id="keepIconRow"><input type="checkbox" id="keepIcon" checked> Garder l'icône actuelle</label>
+  <div id="keptFiles"></div>
+</section>
+<!--#FIN:projets-boutons-->
+
+<!--#BLOC:ia-boutons-->
+<section>
+  <label for="name">Nom de l'application (son dépôt est créé automatiquement)</label>
+  <input type="text" id="name" placeholder="Obligatoire, ex : Bexe">
+</section>
+<div class="row">
+  <button id="askAI" class="alt">Demande IA</button>
+  <button id="replyAI" class="alt">Réponse IA</button>
+</div>
+<section id="aiBox" hidden>
+  <label for="aiText">Colle ici toute la réponse de l'IA</label>
+  <textarea id="aiText" spellcheck="false"></textarea>
+  <button id="aiApply">Remplir les champs</button>
+</section>
+<button id="aiUndo" class="alt" hidden>Annuler le remplissage</button>
+<p id="aiMsg" hidden></p>
+<!--#FIN:ia-boutons-->
+
+<section>
+  <label for="py">Code Python ({{HTML_PAGE}} reçoit le HTML)</label>
+  <textarea id="py" spellcheck="false"></textarea>
+  <label for="html">Code HTML de l'application</label>
+  <textarea id="html" spellcheck="false"></textarea>
+</section>
+
+<details>
+  <summary>Options</summary>
+  <label for="reqs">Bibliothèques Python (une par ligne)</label>
+  <textarea id="reqs" style="height:80px">flask
+pywebview</textarea>
+  <label for="icon">Icône : n'importe quelle image (préparée automatiquement)</label>
+  <input type="file" id="icon" accept="image/*">
+  <label class="check"><input type="checkbox" id="onefile" checked> Un seul fichier (--onefile)</label>
+  <label class="check"><input type="checkbox" id="windowed" checked> Sans console (--windowed)</label>
+  <label for="files">Fichiers joints (images, sons, modèles, données)</label>
+  <input type="file" id="files" multiple>
+  <p id="filesInfo"></p>
+  <label for="hidden">Hidden imports (virgules)</label>
+  <input type="text" id="hidden">
+  <label for="extra">Arguments PyInstaller en plus</label>
+  <input type="text" id="extra" placeholder="--collect-all webview">
+</details>
+
+<button id="go">Créer l'EXE</button>
+
+<section id="result" hidden>
+  <strong id="status"></strong>
+  <pre id="log"></pre>
+  <a id="download" class="btn ok" target="_blank" rel="noopener" hidden>Télécharger</a>
+  <button id="copyLink" class="alt" hidden>Copier le lien</button>
+  <a id="runLink" class="btn alt" target="_blank" rel="noopener" hidden>Voir sur GitHub</a>
+  <button id="copyErr" class="alt" hidden>Copier l'erreur pour l'IA</button>
+</section>
+<!--#FIN:interface-->
+</main>
+
+<!-- Fichiers envoyés sur GitHub -->
+<!--#BLOC:workflow-->
+<script type="text/plain" id="tplWorkflow">
+name: Bexe
+on:
+  push:
+    paths: ['build/**']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Compilation
+        run: python build/build.py
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release create "build-${{ github.run_number }}" out/* --title "Build ${{ github.run_number }}" --notes "Bexe" --target "${{ github.sha }}"
+</script>
+<!--#FIN:workflow-->
+
+<!--#BLOC:buildpy-->
+<script type="text/plain" id="tplBuild">
+import ast
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    # Remonte l'erreur jusqu'au bouton "Copier l'erreur pour l'IA"
+    print(message)
+    print("::error::" + message.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+    sys.exit(1)
+
+
+def run(title, cmd):
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding="utf-8", errors="replace")
+    print(proc.stdout)
+    if proc.returncode != 0:
+        fail(title + " :\n" + "\n".join(proc.stdout.splitlines()[-30:]))
+
+
+src = Path("build")
+cfg = json.loads((src / "config.json").read_text(encoding="utf-8"))
+code = (src / "app.py").read_text(encoding="utf-8")
+html = (src / "page.html").read_text(encoding="utf-8")
+code = code.replace("{{HTML_PAGE}}", repr(html))
+Path("app_to_build.py").write_text(code, encoding="utf-8")
+
+# 1. Syntaxe
+try:
+    tree = ast.parse(code, "app.py")
+    compile(code, "app.py", "exec")
+except SyntaxError as error:
+    fail(f"Erreur de syntaxe Python, ligne {error.lineno} : {error.msg}\n{error.text or ''}")
+
+# 2. Bibliothèques
+run("Installation des bibliothèques impossible",
+    [sys.executable, "-m", "pip", "install", "pyinstaller", "pillow", "-r", str(src / "requirements.txt")])
+
+# 3. Imports principaux (ceux placés dans un try ne sont pas vérifiés)
+modules = set()
+for node in tree.body:
+    if isinstance(node, ast.Import):
+        modules.update(alias.name.split(".")[0] for alias in node.names)
+    elif isinstance(node, ast.ImportFrom) and node.level == 0:
+        modules.add(node.module.split(".")[0])
+check = ("import importlib.util, sys; "
+         "print(','.join(m for m in sys.argv[1:] if m not in sys.builtin_module_names "
+         "and importlib.util.find_spec(m) is None))")
+missing = subprocess.run([sys.executable, "-c", check, *sorted(modules)],
+                         capture_output=True, text=True).stdout.strip()
+if missing:
+    fail("Modules introuvables : " + missing + "\nAjoute le bon paquet pip dans BIBLIOTHEQUES, "
+         "ou mets tout le code dans un seul fichier Python.")
+
+# 4. Compilation
+name = cfg["name"]
+cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--name", name]
+if cfg["onefile"]:
+    cmd.append("--onefile")
+if cfg["windowed"]:
+    cmd.append("--windowed")
+if cfg["icon"]:
+    # Convertit l'image en vrai fichier .ico
+    from PIL import Image
+    icon = Path("icon_ok.ico").resolve()
+    Image.open(src / "icon.ico").convert("RGBA").resize((256, 256)).save(icon)
+    cmd += ["--icon", str(icon)]
+for module in cfg["hidden"].split(","):
+    if module.strip():
+        cmd += ["--hidden-import", module.strip()]
+if cfg.get("files"):
+    # Seuls les fichiers choisis cette fois sont embarqués
+    bundle = Path("fichiers").resolve()
+    bundle.mkdir(exist_ok=True)
+    for filename in cfg["files"]:
+        shutil.copy(src / "files" / filename, bundle / filename)
+    cmd += ["--add-data", f"{bundle}{os.pathsep}fichiers"]
+cmd += shlex.split(cfg["extra"])
+cmd.append("app_to_build.py")
+run("Erreur PyInstaller", cmd)
+
+out = Path("out")
+out.mkdir(exist_ok=True)
+if cfg["onefile"]:
+    shutil.copy(Path("dist") / f"{name}.exe", out)
+else:
+    shutil.make_archive(str(out / name), "zip", "dist", name)
+</script>
+<!--#FIN:buildpy-->
+
+<script>
+/*#BLOC:defauts*/
+const DEFAULT_PY = `import threading
+from flask import Flask, Response
+import webview
+
+app = Flask(__name__)
+HTML_PAGE = {{HTML_PAGE}}
+
+@app.route("/")
+def home():
+    return Response(HTML_PAGE, mimetype="text/html")
+
+def run_server():
+    app.run(host="127.0.0.1", port=5055, debug=False, use_reloader=False)
+
+if __name__ == "__main__":
+    threading.Thread(target=run_server, daemon=True).start()
+    webview.create_window("Mon Application", "http://127.0.0.1:5055", width=960, height=640)
+    webview.start()
+`;
+
+const DEFAULT_HTML = `<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Mon Application</title></head>
+<body style="font-family:sans-serif;background:#121212;color:#eee;text-align:center">
+  <h2>Application prête</h2>
+</body>
+</html>`;
+/*#FIN:defauts*/
+
+/*#BLOC:memoire*/
+const $ = id => document.getElementById(id);
+const TEXTS = ['token', 'name', 'py', 'html', 'reqs', 'hidden', 'extra'];
+const CHECKS = ['public', 'onefile', 'windowed'];
+
+$('py').value = DEFAULT_PY;
+$('html').value = DEFAULT_HTML;
+
+function save() {
+  const data = {};
+  TEXTS.forEach(id => data[id] = $(id).value);
+  CHECKS.forEach(id => data[id] = $(id).checked);
+  try { localStorage.setItem('bexe', JSON.stringify(data)); } catch (e) {}
+}
+
+try {
+  const data = JSON.parse(localStorage.getItem('bexe')) || {};
+  TEXTS.forEach(id => { if (id in data) $(id).value = data[id]; });
+  CHECKS.forEach(id => { if (id in data) $(id).checked = data[id]; });
+} catch (e) {}
+
+document.addEventListener('input', save);
+$('boxGit').open = !$('token').value;
+/*#FIN:memoire*/
+
+/*#BLOC:github*/
+async function gh(path, method = 'GET', body) {
+  const res = await fetch('https://api.github.com' + path, {
+    method,
+    cache: 'no-store',
+    headers: {
+      Authorization: 'Bearer ' + $('token').value.trim(),
+      Accept: 'application/vnd.github+json'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error('GitHub ' + res.status + ' : ' + (data.message || 'erreur'));
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function ensureRepo(name, isPublic) {
+  const user = await gh('/user');
+  const full = `/repos/${user.login}/${name}`;
+  let info;
+  try {
+    info = await gh(full);
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    info = await gh('/user/repos', 'POST', { name, private: !isPublic, auto_init: true });
+    await wait(3000);
+  }
+  // La visibilité d'un dépôt existant n'est jamais modifiée
+  return { full, owner: user.login, isPrivate: info.private, branch: info.default_branch || 'main' };
+}
+
+async function readFile(full, path) {
+  try {
+    return atob((await gh(`${full}/contents/${path}`)).content.replace(/\s/g, ''));
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
+}
+
+// index.html n'est écrit que s'il n'existe pas, ou s'il a été créé par Bexe
+async function canWritePage(full) {
+  if (await readFile(full, 'index.html') === null) return true;
+  const config = await readFile(full, 'build/config.json');
+  return Boolean(config && /"bexePage":\s*true/.test(config));
+}
+
+// N'importe quelle image -> PNG carré 256x256, sans déformation (fond transparent)
+function iconToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const width = img.naturalWidth || 256;
+      const height = img.naturalHeight || 256;
+      const scale = 256 / Math.max(width, height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      canvas.getContext('2d').drawImage(img,
+        (256 - width * scale) / 2, (256 - height * scale) / 2, width * scale, height * scale);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/png').split(',')[1]);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Ce navigateur ne sait pas lire cette image (ex. HEIC) : choisis un PNG ou un JPG.'));
+    };
+    img.src = url;
+  });
+}
+
+// Ajoute les paquets pip connus que l'IA aurait oubliés
+const PIP_NAMES = {
+  webview: 'pywebview', flask: 'flask', requests: 'requests', serial: 'pyserial', PIL: 'pillow',
+  cv2: 'opencv-python', numpy: 'numpy', pandas: 'pandas', openpyxl: 'openpyxl', docx: 'python-docx',
+  pptx: 'python-pptx', fitz: 'PyMuPDF', pypdf: 'pypdf', reportlab: 'reportlab', bs4: 'beautifulsoup4',
+  yaml: 'pyyaml', psutil: 'psutil', pyautogui: 'pyautogui', pyperclip: 'pyperclip',
+  win32api: 'pywin32', win32com: 'pywin32', win32print: 'pywin32', dotenv: 'python-dotenv'
+};
+
+function addMissingLibs() {
+  const modules = new Set();
+  for (const line of $('py').value.split('\n')) {
+    const found = line.match(/^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w., ]+))/);
+    if (!found) continue;
+    (found[1] || found[2]).split(',').forEach(part => modules.add(part.trim().split(/[.\s]/)[0]));
+  }
+  const clean = name => name.trim().split(/[<>=!~\[; ]/)[0].toLowerCase();
+  const present = $('reqs').value.split('\n').map(clean);
+  const added = [];
+  modules.forEach(module => {
+    if (!Object.prototype.hasOwnProperty.call(PIP_NAMES, module)) return;
+    const pip = PIP_NAMES[module];
+    if (!present.includes(pip.toLowerCase()) && !added.includes(pip)) added.push(pip);
+  });
+  if (added.length) {
+    $('reqs').value = ($('reqs').value.trim() + '\n' + added.join('\n')).trim();
+    save();
+  }
+  return added;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(new Error('Lecture impossible : ' + file.name));
+    reader.readAsDataURL(file);
+  });
+}
+
+// Un seul commit pour tous les fichiers = une seule compilation
+async function pushFiles(full, branch, files, iconFile, attached) {
+  const ref = await gh(`${full}/git/ref/heads/${branch}`);
+  const parent = await gh(`${full}/git/commits/${ref.object.sha}`);
+  const tree = Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content }));
+  if (iconFile) {
+    const blob = await gh(`${full}/git/blobs`, 'POST', { content: await iconToBase64(iconFile), encoding: 'base64' });
+    tree.push({ path: 'build/icon.ico', mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  for (const item of attached) {
+    const blob = await gh(`${full}/git/blobs`, 'POST', { content: await fileToBase64(item.file), encoding: 'base64' });
+    tree.push({ path: 'build/files/' + item.name, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  const newTree = await gh(`${full}/git/trees`, 'POST', { base_tree: parent.tree.sha, tree });
+  const commit = await gh(`${full}/git/commits`, 'POST', {
+    message: 'Bexe build ' + new Date().toISOString(),
+    tree: newTree.sha,
+    parents: [ref.object.sha]
+  });
+  await gh(`${full}/git/refs/heads/${branch}`, 'PATCH', { sha: commit.sha });
+  return commit.sha;
+}
+/*#FIN:github*/
+
+/*#BLOC:projets*/
+const PROJECT_FILES = ['build/config.json', 'build/app.py', 'build/build.py', '.github/workflows/bexe.yml'];
+let project = null; // projet ouvert : { name, sha, icon, files }
+let cleanState = '';
+
+const snapshot = () => JSON.stringify(['py', 'html', 'reqs', 'hidden', 'extra', 'onefile', 'windowed']
+  .map(id => CHECKS.includes(id) ? $(id).checked : $(id).value));
+
+function remember() {
+  cleanState = snapshot();
+  try { localStorage.setItem('bexe-project', JSON.stringify({ project, cleanState })); } catch (e) {}
+}
+
+function okToReplace() {
+  return snapshot() === cleanState || confirm('Le travail en cours n\'est pas compilé et sera remplacé. Continuer ?');
+}
+
+function keptNames() {
+  if (!project || project.name !== $('name').value.trim()) return [];
+  const replaced = attachedFiles().map(item => item.name.toLowerCase());
+  return project.files.filter(file => !(project.dropped || []).includes(file) && !replaced.includes(file.toLowerCase()));
+}
+
+function currentCode() {
+  return `Code actuel de l'application :
+=== CODE ACTUEL : PYTHON ===
+${$('py').value}
+=== CODE ACTUEL : HTML ===
+${$('html').value}
+=== CODE ACTUEL : BIBLIOTHEQUES ===
+${$('reqs').value}
+=== CODE ACTUEL : OPTIONS ===
+ONEFILE ${$('onefile').checked ? 'oui' : 'non'}, WINDOWED ${$('windowed').checked ? 'oui' : 'non'}, HIDDEN "${$('hidden').value}", ARGUMENTS "${$('extra').value}"
+=== FIN DU CODE ACTUEL ===`;
+}
+
+function showProject() {
+  $('current').hidden = !project;
+  if (!project) return;
+  $('currentName').textContent = 'Projet ouvert : ' + project.name;
+  $('keepIconRow').hidden = !project.icon;
+  const rows = project.files.map(file => {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = !(project.dropped || []).includes(file);
+    box.addEventListener('change', () => {
+      project.dropped = (project.dropped || []).filter(n => n !== file);
+      if (!box.checked) project.dropped.push(file);
+    });
+    label.append(box, ' Garder ' + file);
+    return label;
+  });
+  $('keptFiles').replaceChildren(...rows);
+}
+
+async function readText(full, sha) {
+  const blob = await gh(`${full}/git/blobs/${sha}`);
+  const bytes = Uint8Array.from(atob(blob.content.replace(/\s/g, '')), c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+// Renvoie le projet seulement si le dépôt a exactement la structure Bexe
+async function inspectRepo(repo) {
+  const full = '/repos/' + repo.full_name;
+  let tree;
+  try {
+    tree = (await gh(`${full}/git/trees/${repo.default_branch}?recursive=1`)).tree;
+  } catch (e) {
+    if (e.status === 404 || e.status === 409) return null; // dépôt vide
+    throw e;
+  }
+  const paths = Object.fromEntries(tree.map(item => [item.path, item.sha]));
+  if (!PROJECT_FILES.every(path => paths[path])) return null;
+  let config;
+  try { config = JSON.parse(await readText(full, paths['build/config.json'])); } catch (e) {
+    if (e.status) throw e;
+    return null;
+  }
+  const valid = config && typeof config.name === 'string' && config.name.toLowerCase() === repo.name.toLowerCase()
+    && typeof config.onefile === 'boolean' && typeof config.windowed === 'boolean';
+  return valid ? { repo, full, paths, config } : null;
+}
+
+async function listProjects() {
+  if (!$('token').value.trim()) { $('boxGit').open = true; return aiMessage('Ajoute ton token GitHub.'); }
+  const box = $('projects');
+  box.hidden = false;
+  box.textContent = 'Recherche des projets Bexe...';
+  $('listBtn').disabled = true;
+  try {
+    const repos = [];
+    for (let page = 1; ; page++) {
+      const batch = await gh(`/user/repos?affiliation=owner&sort=pushed&per_page=100&page=${page}`);
+      repos.push(...batch);
+      if (batch.length < 100) break;
+    }
+    const found = [];
+    for (let i = 0; i < repos.length; i += 6) {
+      box.textContent = `Recherche des projets Bexe... ${i}/${repos.length}`;
+      found.push(...(await Promise.all(repos.slice(i, i + 6).map(inspectRepo))).filter(Boolean));
+    }
+    box.textContent = found.length ? '' : 'Aucun projet Bexe trouvé.';
+    for (const entry of found) box.append(await projectRow(entry));
+  } catch (e) {
+    box.textContent = e.message;
+  } finally {
+    $('listBtn').disabled = false;
+  }
+}
+
+async function projectRow(entry) {
+  const item = document.createElement('div');
+  item.className = 'item';
+  const title = document.createElement('strong');
+  title.textContent = entry.repo.name + (entry.repo.private ? ' (privé)' : '');
+  const row = document.createElement('div');
+  row.className = 'row';
+  const open = document.createElement('button');
+  open.textContent = 'Ouvrir';
+  open.addEventListener('click', () => openProject(entry.repo));
+  row.append(open);
+
+  const releases = await gh(`${entry.full}/releases?per_page=10`).catch(() => []);
+  const last = releases.filter(r => r.assets && r.assets.length).sort((a, b) => b.id - a.id)[0];
+  if (last) {
+    const link = document.createElement('a');
+    link.className = 'btn ok';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.href = entry.repo.private ? last.html_url : last.assets[0].browser_download_url;
+    link.textContent = 'Télécharger (build ' + last.tag_name.replace('build-', '') + ')';
+    row.append(link);
+  }
+  item.append(title, row);
+  return item;
+}
+
+async function openProject(repo) {
+  if (!okToReplace()) return;
+  try {
+    aiMessage('Ouverture de ' + repo.name + '...');
+    const full = '/repos/' + repo.full_name;
+    // On lit tout depuis le même commit
+    const sha = (await gh(`${full}/git/ref/heads/${repo.default_branch}`)).object.sha;
+    const entry = await inspectRepo({ ...repo, default_branch: sha });
+    if (!entry) throw new Error('Ce dépôt n\'a plus la structure Bexe.');
+    const { paths, config } = entry;
+    const text = async path => paths[path] ? readText(full, paths[path]) : '';
+    const [py, html, reqs] = await Promise.all([text('build/app.py'), text('build/page.html'), text('build/requirements.txt')]);
+
+    $('name').value = repo.name;
+    $('py').value = py;
+    $('html').value = html.trim() ? html : '';
+    $('reqs').value = reqs.trim();
+    $('hidden').value = config.hidden || '';
+    $('extra').value = config.extra || '';
+    $('onefile').checked = config.onefile;
+    $('windowed').checked = config.windowed;
+    $('public').checked = !repo.private;
+    resetInputs();
+    project = {
+      name: repo.name,
+      sha,
+      icon: Boolean(config.icon && paths['build/icon.ico']),
+      files: (config.files || []).filter(file => paths['build/files/' + file])
+    };
+    save();
+    remember();
+    showProject();
+    $('projects').hidden = true;
+    aiMessage('✅ ' + repo.name + ' est ouvert.');
+  } catch (e) {
+    aiMessage('❌ ' + e.message);
+  }
+}
+
+function resetInputs() {
+  $('files').value = '';
+  $('icon').value = '';
+  $('filesInfo').textContent = '';
+  $('change').value = '';
+  $('keepIcon').checked = true;
+  $('aiUndo').hidden = true;
+  ['result', 'aiBox'].forEach(id => $(id).hidden = true);
+}
+
+function newProject() {
+  if (!okToReplace()) return;
+  $('name').value = '';
+  $('py').value = DEFAULT_PY;
+  $('html').value = DEFAULT_HTML;
+  $('reqs').value = 'flask\npywebview';
+  $('hidden').value = $('extra').value = '';
+  $('onefile').checked = $('windowed').checked = $('public').checked = true;
+  resetInputs();
+  project = null;
+  save();
+  remember();
+  showProject();
+  $('aiMsg').hidden = true;
+}
+
+try {
+  const stored = JSON.parse(localStorage.getItem('bexe-project'));
+  project = stored.project;
+  cleanState = stored.cleanState;
+} catch (e) {}
+if (!cleanState) cleanState = snapshot();
+showProject();
+$('listBtn').addEventListener('click', listProjects);
+$('newBtn').addEventListener('click', newProject);
+/*#FIN:projets*/
+
+/*#BLOC:compilation*/
+function show(status, log = '') {
+  $('result').hidden = false;
+  $('status').textContent = status;
+  $('log').textContent = log;
+}
+
+async function follow(full, sha) {
+  for (let i = 0; i < 200; i++) {
+    await wait(6000);
+    let run, jobs;
+    try {
+      run = (await gh(`${full}/actions/runs?head_sha=${sha}`)).workflow_runs[0];
+      if (!run) {
+        if (i >= 30) throw new Error('GitHub ne lance pas la compilation : vérifie que Actions est activé dans les réglages du dépôt.');
+        show('En attente de GitHub...');
+        continue;
+      }
+      jobs = (await gh(`${full}/actions/runs/${run.id}/jobs`)).jobs;
+    } catch (e) {
+      if (e.status) throw e;
+      continue; // coupure réseau : on réessaie
+    }
+    $('runLink').href = run.html_url;
+    $('runLink').hidden = false;
+    const job = jobs[0];
+    const steps = job ? job.steps.map(s => {
+      const mark = s.conclusion === 'success' ? '✅' : s.conclusion === 'failure' ? '❌' : s.status === 'in_progress' ? '⏳' : '▫️';
+      return mark + ' ' + s.name;
+    }).join('\n') : '';
+
+    if (run.status !== 'completed') { show('Compilation en cours...', steps); continue; }
+
+    if (run.conclusion === 'success') {
+      const release = await gh(`${full}/releases/tags/build-${run.run_number}`);
+      const isPrivate = (await gh(full)).private;
+      $('download').href = isPrivate ? release.html_url : release.assets[0].browser_download_url;
+      $('download').textContent = (isPrivate ? 'Ouvrir la page de ' : 'Télécharger ') + release.assets[0].name;
+      $('download').hidden = false;
+      $('copyLink').hidden = false;
+      show('EXE prêt', steps + (isPrivate ? '\n\nDépôt privé : il faut être connecté à GitHub dans le navigateur qui ouvre le lien.' : ''));
+    } else {
+      let detail = '';
+      if (job) {
+        const notes = await gh(`${full}/check-runs/${job.id}/annotations`).catch(() => []);
+        detail = notes.map(n => n.message).join('\n');
+      }
+      show('Échec de la compilation', steps + '\n\n' + detail);
+      $('copyErr').hidden = false;
+    }
+    return;
+  }
+  show('Toujours en cours : regarde sur GitHub.');
+}
+
+// Les fichiers choisis ne restent pas après rechargement : on retient leurs noms
+function expectedFiles(name) {
+  try { return JSON.parse(localStorage.getItem('bexe-files-' + name)) || []; } catch (e) { return []; }
+}
+
+async function build() {
+  const name = $('name').value.trim();
+  if (!$('token').value.trim()) { $('boxGit').open = true; return show('Ajoute ton token GitHub.'); }
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) return show('Nom obligatoire : lettres, chiffres, - ou _ (sans espaces).');
+  if (!$('py').value.trim()) return show('Le code Python est vide.');
+  const secret = /gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/;
+  if (secret.test($('py').value + $('html').value + $('extra').value)) return show('Un token GitHub est écrit dans le code : retire-le avant de compiler.');
+
+  const attached = attachedFiles();
+  const names = attached.map(item => item.name);
+  if (new Set(names.map(n => n.toLowerCase())).size !== names.length) return show('Deux fichiers joints portent le même nom.');
+  if (attached.reduce((total, item) => total + item.file.size, 0) > 50 * 1024 * 1024) return show('Fichiers joints trop lourds (50 Mo maximum au total).');
+  const opened = Boolean(project && project.name === name);
+  if (project && !opened && !confirm('Le nom a changé : un autre projet sera créé, sans l\'icône ni les fichiers conservés de ' + project.name + '. Continuer ?')) return;
+  const kept = keptNames();
+  const forgotten = opened ? [] : expectedFiles(name).filter(n => !names.includes(n));
+  if (forgotten.length && !confirm('Au dernier envoi, ces fichiers étaient joints : ' + forgotten.join(', ') + '. Compiler sans eux ?')) return;
+  if (names.length && $('public').checked && !confirm('Dépôt public : ces fichiers seront visibles et téléchargeables par tous.\n' + names.join(', ') + '\nContinuer ?')) return;
+  try { localStorage.setItem('bexe-files-' + name, JSON.stringify(names)); } catch (e) {}
+  const added = addMissingLibs();
+  save();
+  $('go').disabled = true;
+  ['download', 'copyLink', 'runLink', 'copyErr'].forEach(id => $(id).hidden = true);
+
+  try {
+    show('Envoi sur GitHub...', added.length ? 'Bibliothèques ajoutées : ' + added.join(', ') : '');
+    const { full, owner, isPrivate, branch } = await ensureRepo(name, $('public').checked);
+    // Protège un projet modifié ailleurs, ou remplacé sans avoir été ouvert
+    const head = (await gh(`${full}/git/ref/heads/${branch}`)).object.sha;
+    if (opened && head !== project.sha && !confirm('Le dépôt a été modifié depuis son ouverture. Écraser avec la version affichée ?')) return show('Annulé : rouvre le projet depuis « Mes projets ».');
+    if (!opened && await readFile(full, 'build/app.py') !== null && !confirm('Le projet ' + name + ' existe déjà. Remplacer son code (son icône et ses fichiers joints ne seront pas repris) ?')) return show('Annulé : ouvre-le depuis « Mes projets ».');
+    const iconFile = $('icon').files[0];
+    const keepIcon = opened && project.icon && !iconFile && $('keepIcon').checked;
+    const allFiles = [...kept, ...names];
+    const html = $('html').value;
+    const writePage = Boolean(html.trim()) && await canWritePage(full);
+    const hadPage = /"bexePage":\s*true/.test(await readFile(full, 'build/config.json') || '');
+    const config = {
+      name,
+      onefile: $('onefile').checked,
+      windowed: $('windowed').checked,
+      icon: Boolean(iconFile) || keepIcon,
+      files: allFiles,
+      hidden: $('hidden').value,
+      extra: $('extra').value,
+      bexePage: writePage || hadPage,
+      stamp: Date.now() // garantit un changement, donc une nouvelle compilation
+    };
+    const files = {
+      '.github/workflows/bexe.yml': $('tplWorkflow').textContent.trim() + '\n',
+      'build/build.py': $('tplBuild').textContent.trim() + '\n',
+      'build/config.json': JSON.stringify(config, null, 2),
+      'build/app.py': $('py').value,
+      'build/page.html': $('html').value || '\n',
+      'build/requirements.txt': $('reqs').value + '\n'
+    };
+    if (writePage) {
+      files['index.html'] = html;
+      files['.nojekyll'] = '\n';
+    }
+    const sha = await pushFiles(full, branch, files, iconFile, attached);
+    project = { name, sha, icon: config.icon, files: allFiles };
+    $('files').value = '';
+    $('icon').value = '';
+    $('filesInfo').textContent = '';
+    remember();
+    showProject();
+    // Met aussi l'application en ligne (dépôt public uniquement)
+    if (writePage && !isPrivate) {
+      await gh(`${full}/pages`, 'POST', { source: { branch, path: '/' } }).catch(() => {});
+    }
+    await follow(full, sha);
+    if (writePage && !isPrivate) $('log').textContent += `\n\nEn ligne dans 1 à 2 minutes : https://${owner}.github.io/${name}/`;
+  } catch (e) {
+    show('Erreur', e.message);
+  } finally {
+    $('go').disabled = false;
+  }
+}
+
+$('go').addEventListener('click', build);
+$('files').addEventListener('change', () => {
+  const names = attachedFiles().map(item => item.name);
+  $('filesInfo').textContent = names.length ? names.join(', ') + ' (refais « Demande IA » si la liste a changé)' : '';
+});
+$('copyLink').addEventListener('click', () => navigator.clipboard.writeText($('download').href)
+  .then(() => $('copyLink').textContent = 'Lien copié'));
+$('copyErr').addEventListener('click', () => {
+  const text = `La compilation de notre application avec Bexe a échoué. Trouve la cause, corrige-la sans rien changer d'autre, puis redonne le projet COMPLET au format demandé.
+
+=== ERREUR ===
+${$('log').textContent}
+=== FIN DE L'ERREUR ===
+
+${currentCode()}
+
+` + buildPrompt($('name').value.trim());
+  navigator.clipboard.writeText(text);
+  $('copyErr').textContent = 'Copié';
+  setTimeout(() => $('copyErr').textContent = "Copier l'erreur pour l'IA", 1500);
+});
+/*#FIN:compilation*/
+
+/*#BLOC:ia*/
+const AI_PROMPT = `Je vais compiler notre application en .exe Windows avec mon outil Bexe (PyInstaller).
+Redonne-moi le projet tel que nous l'avons défini, au format ci-dessous.
+
+Règles :
+- Réponds avec UN SEUL bloc de code markdown, ouvert et fermé par quatre accents graves.
+- Garde les lignes "=== BEXE:... ===" exactement, chacune seule sur sa ligne.
+- Donne les fichiers COMPLETS : jamais de "...", de résumé ni de "reste inchangé".
+- PYTHON : un seul fichier. S'il y a une interface HTML, écris la ligne HTML_PAGE = {{HTML_PAGE}} (sans guillemets autour) et mets le HTML dans la section HTML, pas dans le Python.
+- HTML : un seul fichier, CSS et JS inclus. Laisse vide s'il n'y a pas d'interface HTML.
+- BIBLIOTHEQUES : les paquets pip nécessaires, un par ligne (pas les modules standard, pas pyinstaller).
+- HIDDEN : imports cachés séparés par des virgules, sinon vide.
+- ARGUMENTS : arguments PyInstaller en plus, sinon vide. N'y mets pas --name, --onefile, --windowed, --icon.
+
+Format :
+=== BEXE:NOM ===
+(nom sans espaces)
+=== BEXE:PYTHON ===
+(code Python)
+=== BEXE:HTML ===
+(code HTML)
+=== BEXE:BIBLIOTHEQUES ===
+(paquets)
+=== BEXE:ONEFILE ===
+oui ou non
+=== BEXE:WINDOWED ===
+oui ou non (oui = sans console)
+=== BEXE:HIDDEN ===
+
+=== BEXE:ARGUMENTS ===
+
+=== BEXE:FIN ===`;
+
+const AI_FIELDS = { NOM: 'name', PYTHON: 'py', HTML: 'html', BIBLIOTHEQUES: 'reqs', HIDDEN: 'hidden', ARGUMENTS: 'extra' };
+const AI_CHECKS = { ONEFILE: 'onefile', WINDOWED: 'windowed' };
+let beforeAI = null;
+
+// Retire les lignes vides et les barrières ``` autour d'une section
+function cleanSection(lines) {
+  const junk = line => line.trim() === '' || /^\s*(`{3,}|~{3,})[\w+-]*\s*$/.test(line);
+  let start = 0;
+  let end = lines.length;
+  while (start < end && junk(lines[start])) start++;
+  while (end > start && junk(lines[end - 1])) end--;
+  return lines.slice(start, end).join('\n');
+}
+
+function parseAI(text) {
+  const marker = /^\s*={3,}\s*BEXE\s*:\s*([A-ZÉÈ_]+)\s*={3,}\s*$/i;
+  const raw = {};
+  let key = null;
+  let finished = false;
+  for (const line of text.replace(/\r/g, '').split('\n')) {
+    const found = line.match(marker);
+    if (found) {
+      key = found[1].toUpperCase().replace(/[ÉÈ]/g, 'E');
+      if (key === 'FIN') { finished = true; break; }
+      if (!(key in AI_FIELDS) && !(key in AI_CHECKS)) throw new Error('Section inconnue : ' + key);
+      if (key in raw) throw new Error('Section en double : ' + key + '. Colle une seule réponse.');
+      raw[key] = [];
+    } else if (key) {
+      raw[key].push(line);
+    }
+  }
+  if (!Object.keys(raw).length) throw new Error('Aucune section BEXE trouvée. Utilise d\'abord « Demande IA ».');
+  if (!finished) throw new Error('Réponse incomplète (BEXE:FIN absent). Demande à l\'IA de la redonner en entier.');
+
+  const result = {};
+  for (const name in raw) result[name] = cleanSection(raw[name]);
+  if (!result.PYTHON) throw new Error('Le code Python est absent.');
+  const usesHtml = result.PYTHON.includes('{{HTML_PAGE}}');
+  if (usesHtml && !result.HTML) throw new Error('Le Python attend du HTML, mais la section HTML est vide.');
+  if (!usesHtml && result.HTML) throw new Error('Il y a du HTML, mais {{HTML_PAGE}} manque dans le Python.');
+  if (/["']\{\{HTML_PAGE\}\}["']/.test(result.PYTHON)) throw new Error('{{HTML_PAGE}} ne doit pas être entre guillemets.');
+  for (const name in AI_CHECKS) {
+    if (name in result && !/^(oui|non)$/i.test(result[name].trim())) throw new Error(name + ' doit valoir oui ou non.');
+  }
+  return result;
+}
+
+function aiMessage(text) {
+  $('aiMsg').textContent = text;
+  $('aiMsg').hidden = false;
+}
+
+// Noms sans accents ni espaces, pour être identiques dans l'EXE et dans le prompt
+function attachedFiles() {
+  return Array.from($('files').files || []).map(file => ({
+    file,
+    name: file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]/g, '_')
+  }));
+}
+
+function filesPrompt(name) {
+  const list = [...keptNames().map(n => ({ name: n })), ...attachedFiles()];
+  if (!list.length) return '';
+  return `
+
+Fichiers joints à l'EXE (utilise exactement ces noms) :
+${list.map(item => '- ' + item.name).join('\n')}
+- Chemin en Python : os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "fichiers", nom)
+- Si l'interface les affiche ou les joue, le serveur http doit servir /fichiers/<nom> (uniquement ces noms, avec le bon Content-Type), et le HTML utilise cette adresse.
+- Ces fichiers sont en lecture seule. S'il faut en modifier un (base de données, modèle), copie-le d'abord dans %APPDATA%/${name} au premier lancement, sans écraser une copie existante.`;
+}
+
+function buildPrompt(name) {
+  return AI_PROMPT + filesPrompt(name) + `
+
+Informations à utiliser telles quelles :
+- Section NOM : ${name}
+- Cible : Windows 10/11, Python 3.12, PyInstaller. Le PC n'a pas Python.
+
+Architecture :
+- Utilise Python pour tout ce que le web ne peut pas faire (fichiers, dossiers, USB, impression, programmes, automatisation).
+- S'il y a une interface : tout va dans la section HTML, le Python la sert avec {{HTML_PAGE}} via http.server sur 127.0.0.1, avec un port fixe propre à l'application, et une méthode log_message vide.
+- L'interface appelle Python avec le js_api de pywebview : classe Api passée à create_window(js_api=...). En JS, attends l'événement pywebviewready, puis utilise await window.pywebview.api.nom_fonction().
+- Dans Api, les attributs internes (fenêtre, chemins) commencent par _.
+- Utilise webview.start(private_mode=False).
+- Sélection de fichiers ou dossiers : boîtes de dialogue pywebview, jamais de chemin écrit en dur.
+
+Robustesse :
+- Chaque fonction de Api attrape ses erreurs et renvoie {"ok": true, "data": ...} ou {"ok": false, "error": "..."}. L'interface affiche l'erreur avec un bouton pour la copier.
+- Données et réglages dans %APPDATA%/${name}, jamais à côté du script ni dans le dossier temporaire.
+- Avant de supprimer, déplacer ou écraser : montre ce qui sera touché et demande confirmation.
+- Tâches longues : ne bloque pas l'interface et montre la progression.
+- Sans console, n'utilise ni input() ni print() pour communiquer. Programme en console : WINDOWED non, et termine par input().
+- Importe les bibliothèques en haut du fichier.
+
+Compilation :
+- ONEFILE : oui, sauf demande contraire. Remplis toi-même toutes les options.
+- Ne mets jamais de token, de clé ni de mot de passe dans le code : le dépôt peut être public.
+- N'ouvre une adresse en ligne que si je te l'ai demandé. Ne laisse aucun texte à remplacer à la main.`;
+}
+
+$('askAI').addEventListener('click', async () => {
+  const name = $('name').value.trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) {
+    $('name').focus();
+    return aiMessage('❌ Choisis d\'abord le nom : lettres, chiffres, - ou _ (sans espaces).');
+  }
+  let prompt = buildPrompt(name);
+  if (project && project.name === name) {
+    const change = $('change').value.trim();
+    prompt = `Nous faisons évoluer une application existante.
+${change ? 'Ce que je veux changer (ne change rien d\'autre) : ' + change : 'Reprends-la telle quelle, sans rien changer.'}
+
+${currentCode()}
+
+` + prompt;
+  }
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    aiMessage('Prompt copié. Colle-le à ton IA.');
+  } catch (e) {
+    $('aiBox').hidden = false;
+    $('aiText').value = prompt;
+    $('aiText').select();
+    return aiMessage('Copie automatique impossible : copie le texte affiché.');
+  }
+});
+
+function applyAI(text) {
+  let result;
+  try {
+    result = parseAI(text);
+  } catch (e) {
+    aiMessage('❌ ' + e.message);
+    return false;
+  }
+  // Tout est validé : on garde l'état actuel puis on remplit
+  beforeAI = {};
+  Object.values(AI_FIELDS).forEach(id => beforeAI[id] = $(id).value);
+  Object.values(AI_CHECKS).forEach(id => beforeAI[id] = $(id).checked);
+  for (const name in result) {
+    if (name in AI_CHECKS) $(AI_CHECKS[name]).checked = /oui/i.test(result[name]);
+    else if (name !== 'NOM' || (result[name] && !project)) $(AI_FIELDS[name]).value = result[name];
+  }
+  save();
+  $('aiText').value = '';
+  $('aiBox').hidden = true;
+  $('aiUndo').hidden = false;
+  aiMessage('✅ Champs remplis : ' + Object.keys(result).join(', '));
+  return true;
+}
+
+// Lit directement le presse-papiers ; zone de collage seulement si c'est refusé
+$('replyAI').addEventListener('click', async () => {
+  let text;
+  try {
+    text = await navigator.clipboard.readText();
+  } catch (e) {
+    $('aiBox').hidden = false;
+    return aiMessage('Lecture du presse-papiers refusée : colle la réponse ci-dessous.');
+  }
+  $('aiBox').hidden = true;
+  applyAI(text);
+});
+
+$('aiApply').addEventListener('click', () => applyAI($('aiText').value));
+
+$('aiUndo').addEventListener('click', () => {
+  Object.values(AI_FIELDS).forEach(id => $(id).value = beforeAI[id]);
+  Object.values(AI_CHECKS).forEach(id => $(id).checked = beforeAI[id]);
+  save();
+  $('aiUndo').hidden = true;
+  aiMessage('Anciennes valeurs restaurées.');
+});
+/*#FIN:ia*/
+</script>
+<!-- mastercode:modules:start -->
+<script>
+if ('serviceWorker' in navigator) {
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js').catch(err=>console.error(err));
+});
+}
+</script>
+
+<style id="mastercode-signature-style">
+#mastercode-signature{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:calc(3px + env(safe-area-inset-bottom, 0px));
+  z-index:2147482000;
+  text-align:center;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:rgba(148,163,184,.55);
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+</style>
+<div id="mastercode-signature">Made by Laiche Brahim</div>
+    
+
+<style id="mastercode-update-style">
+#mastercode-update{
+  position:fixed;
+  top:calc(44px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translate(-50%,-300%);
+  z-index:2147483100;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:calc(100% - 24px);
+  padding:7px 8px 7px 14px;
+  border-radius:999px;
+  background:rgba(17,19,25,.96);
+  border:1px solid rgba(232,184,76,.4);
+  box-shadow:0 8px 28px rgba(0,0,0,.4);
+  color:#f3d58f;
+  font:600 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:transform .3s ease;
+}
+#mastercode-update.show{
+  transform:translate(-50%,0);
+}
+#mastercode-update button{
+  border:0;
+  border-radius:999px;
+  padding:7px 12px;
+  background:linear-gradient(135deg,#f5d88f,#e8b84c);
+  color:#17130a;
+  font:800 10px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.05em;
+  cursor:pointer;
+}
+</style>
+<div id="mastercode-update">
+  <span>Nouvelle version disponible</span>
+  <button type="button" id="mastercode-update-btn">RECHARGER</button>
+</div>
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var el = document.getElementById('mastercode-update');
+  var btn = document.getElementById('mastercode-update-btn');
+  if(!el || !btn) return;
+  function beep(notes){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+      var t0 = ctx.currentTime + .01;
+      notes.forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var t = t0 + i * .12;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(.08, t + .015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + .3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + .32);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', function(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+    }catch(e){}
+  }, { once:true });
+  var had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(had){
+      el.classList.add('show');
+      beep([523.25, 783.99]);
+    }
+    had = true;
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState !== 'visible') return;
+    navigator.serviceWorker.getRegistration().then(function(r){
+      if(r) r.update().catch(function(){});
+    }).catch(function(){});
+  });
+  btn.addEventListener('click', function(){ location.reload(); });
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!navigator.vibrate) return;
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('button,[role="button"],a,input[type="button"],input[type="submit"]') : null;
+    if(t) navigator.vibrate(8);
+  }, true);
+})();
+</script>
+    
+
+<script>
+(function(){
+  var DARK = '#111111';
+  var LIGHT = '#ffffff';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(){
+    var tag = document.querySelector('meta[name="theme-color"]');
+    if(!tag){
+      tag = document.createElement('meta');
+      tag.setAttribute('name', 'theme-color');
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', mq.matches ? DARK : LIGHT);
+  }
+  apply();
+  if(mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+    
+
+<style id="mastercode-install-style">
+#mastercode-install{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index:2147483000;
+  width:auto;
+  max-width:460px;
+  margin:0 auto;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#mastercode-install[hidden],
+#mastercode-install-panel[hidden]{
+  display:none!important;
+}
+#mastercode-install-button{
+  width:100%;
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  padding:13px 20px;
+  border:1px solid rgba(255,224,155,.5);
+  border-radius:17px;
+  color:#17130a;
+  background:linear-gradient(135deg,#f5d88f 0%,#e8b84c 48%,#d6a23a 100%);
+  box-shadow:0 9px 30px rgba(0,0,0,.3),0 0 24px rgba(232,184,76,.16);
+  font-size:13px;
+  font-weight:850;
+  letter-spacing:.045em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,filter .15s ease;
+}
+#mastercode-install-button:active{
+  transform:scale(.98);
+  filter:brightness(.95);
+}
+#mastercode-install-button svg{
+  width:21px;
+  height:21px;
+  flex-shrink:0;
+}
+#mastercode-install-panel{
+  margin-bottom:10px;
+  padding:17px;
+  color:#f8fafc;
+  background:rgba(17,19,25,.97);
+  border:1px solid rgba(232,184,76,.3);
+  border-radius:18px;
+  box-shadow:0 14px 45px rgba(0,0,0,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#mastercode-install-panel .mc-install-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  color:#f3d58f;
+  font-size:14px;
+  font-weight:850;
+}
+#mastercode-install-panel .mc-install-close{
+  width:30px;
+  height:30px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.06);
+  font-size:19px;
+  cursor:pointer;
+}
+#mastercode-install-panel .mc-install-step{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:12px;
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.55;
+}
+#mastercode-install-panel .mc-install-number{
+  width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border-radius:8px;
+  color:#e8b84c;
+  background:rgba(232,184,76,.12);
+  font-size:11px;
+  font-weight:900;
+}
+#mastercode-install-panel strong{
+  color:#fff;
+}
+#mastercode-install-panel .mc-install-note{
+  margin-top:13px;
+  padding-top:11px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#94a3b8;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(min-width:700px){
+  #mastercode-install{
+    bottom:24px;
+  }
+}
+</style>
+
+<div id="mastercode-install" hidden>
+  <div id="mastercode-install-panel" hidden>
+    <div class="mc-install-title">
+      <span>Installer sur votre téléphone</span>
+      <button type="button" class="mc-install-close" id="mastercode-install-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">1</span>
+      <span>Appuyez sur le bouton <strong>Partager</strong> de Safari.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">2</span>
+      <span>Faites défiler les options et choisissez <strong>Sur l’écran d’accueil</strong>.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">3</span>
+      <span>Appuyez sur <strong>Ajouter</strong> pour installer l’application.</span>
+    </div>
+    <div class="mc-install-note">L’application sera accessible directement depuis l’écran d’accueil de votre iPhone.</div>
+  </div>
+
+  <button type="button" id="mastercode-install-button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>
+    </svg>
+    <span>INSTALLER L’APPLICATION</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const root = document.getElementById('mastercode-install');
+  const button = document.getElementById('mastercode-install-button');
+  const panel = document.getElementById('mastercode-install-panel');
+  const close = document.getElementById('mastercode-install-close');
+
+  if(!root || !button || !panel) return;
+
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if(standalone) return;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let deferredPrompt = null;
+
+  if(isIOS){
+    root.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    root.hidden = false;
+    panel.hidden = true;
+  });
+
+  button.addEventListener('click', async function(){
+    if(deferredPrompt){
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+
+      try{
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+
+        if(result && result.outcome === 'accepted'){
+          root.hidden = true;
+          panel.hidden = true;
+        }
+      }catch(error){
+        console.error('Installation PWA:', error);
+      }
+      return;
+    }
+
+    if(isIOS){
+      panel.hidden = !panel.hidden;
+    }
+  });
+
+  if(close){
+    close.addEventListener('click', function(){
+      panel.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', function(){
+    root.hidden = true;
+    panel.hidden = true;
+    deferredPrompt = null;
+  });
+})();
+</script>
+    
+</body>
+</html>
