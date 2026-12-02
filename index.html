@@ -366,6 +366,120 @@ function repairPaste(text) {
   const pipe = String.fromCharCode(124);
   return text.split('\\vert{}\\vert{}').join(pipe + pipe).split('\\vert{}').join(pipe);
 }
+// Répare les champs de l'écran ; renvoie le nombre de champs modifiés
+function repairFields() {
+  let changed = 0;
+  for (const id of ['py', 'html', 'extra', 'reqs']) {
+    const fixed = repairPaste($(id).value);
+    if (fixed !== $(id).value) {
+      $(id).value = fixed;
+      changed++;
+    }
+  }
+  if (changed) save();
+  return changed;
+}
+// Contrôle léger : guillemets non fermés et parenthèses sans correspondance
+function checkPython(py) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  let line = 1;
+  let i = 0;
+  while (i < py.length) {
+    const ch = py[i];
+    if (py.charCodeAt(i) === 10) {
+      line++;
+      i++;
+      continue;
+    }
+    if (ch === '#') {
+      while (i < py.length && py.charCodeAt(i) !== 10) i++;
+      continue;
+    }
+    if (ch === '"' ? true : ch === "'") {
+      const triple = py.slice(i, i + 3) === ch + ch + ch;
+      const startLine = line;
+      let closed = false;
+      i += triple ? 3 : 1;
+      while (i < py.length) {
+        const code = py.charCodeAt(i);
+        if (code === 92) {
+          if (py.charCodeAt(i + 1) === 10) line++;
+          i += 2;
+          continue;
+        }
+        if (code === 10) {
+          if (!triple) break;
+          line++;
+          i++;
+          continue;
+        }
+        const isEnd = triple ? py.slice(i, i + 3) === ch + ch + ch : true;
+        if (py[i] === ch && isEnd) {
+          i += triple ? 3 : 1;
+          closed = true;
+          break;
+        }
+        i++;
+      }
+      if (!closed) return 'ligne ' + startLine + ' : texte entre guillemets jamais fermé';
+      continue;
+    }
+    if ('([{'.includes(ch)) {
+      stack.push({ ch, line });
+    } else if (')]}'.includes(ch)) {
+      const top = stack.pop();
+      const matches = top ? top.ch === pairs[ch] : false;
+      if (!matches) return 'ligne ' + line + ' : « ' + ch + ' » sans correspondance';
+    }
+    i++;
+  }
+  if (stack.length) {
+    const open = stack[stack.length - 1];
+    return 'ligne ' + open.line + ' : « ' + open.ch + ' » jamais fermé';
+  }
+  return '';
+}
+// Compile (sans exécuter) chaque <script> en ligne de la page HTML
+function checkScripts(html) {
+  const open = '<' + 'script';
+  const close = '</' + 'script>';
+  const problems = [];
+  let from = 0;
+  let number = 0;
+  while (true) {
+    const start = html.indexOf(open, from);
+    if (start < 0) break;
+    const tagEnd = html.indexOf('>', start);
+    const end = html.indexOf(close, tagEnd);
+    if (tagEnd < 0) break;
+    if (end < 0) break;
+    const tag = html.slice(start, tagEnd);
+    const isJs = tag.includes('type=') ? tag.includes('javascript') : true;
+    number++;
+    if (isJs && !tag.includes('src=')) {
+      try {
+        new Function(html.slice(tagEnd + 1, end));
+      } catch (e) {
+        problems.push('HTML, script ' + number + ' : ' + e.message);
+      }
+    }
+    from = end + close.length;
+  }
+  return problems;
+}
+// Avant la compilation : répare le collage puis signale les erreurs de syntaxe probables
+function preflight() {
+  const changed = repairFields();
+  if (changed) aiMessage('🔧 Collage réparé dans ' + changed + ' champ(s) : barres verticales rétablies.');
+  const problems = [];
+  const python = checkPython($('py').value);
+  if (python) problems.push('Python, ' + python);
+  checkScripts($('html').value).forEach(item => problems.push(item));
+  if (!problems.length) return true;
+  const NL = String.fromCharCode(10);
+  return confirm('Erreurs probables détectées :' + NL + problems.join(NL) + NL + NL + 'Compiler quand même ?');
+}
 // Renvoie un message si le code est visiblement cassé, sinon une chaîne vide
 function checkProject(py, html) {
   if (py.includes('\\vert')) return 'Le Python contient encore « \\vert » : une barre verticale a été abîmée par un copier-coller. Remplace-la à la main.';
@@ -747,8 +861,6 @@ async function build() {
   if (!$('py').value.trim()) return show('Le code Python est vide.');
   $('py').value = repairPaste($('py').value);
   $('html').value = repairPaste($('html').value);
-  const problem = checkProject($('py').value, $('html').value);
-  if (problem) return show('Code à corriger avant la compilation', problem);
   const secret = new RegExp('gh[pousr]_[A-Za-z0-9]{30,}' + String.fromCharCode(124) + 'github_pat_[A-Za-z0-9_]{30,}');
   if (secret.test($('py').value + $('html').value + $('extra').value)) return show('Un token GitHub est écrit dans le code : retire-le avant de compiler.');
 
@@ -824,7 +936,9 @@ async function build() {
   }
 }
 
-$('go').addEventListener('click', build);
+$('go').addEventListener('click', () => {
+  if (preflight()) build();
+});
 $('files').addEventListener('change', () => {
   const names = attachedFiles().map(item => item.name);
   $('filesInfo').textContent = names.length ? names.join(', ') + ' (refais « Demande IA » si la liste a changé)' : '';
@@ -974,6 +1088,10 @@ function repairAI(result) {
   const NL = String.fromCharCode(10);
   const notes = [];
   const holder = '{{HTML_PAGE}}';
+  const pasted = result.PYTHON + (result.HTML ? result.HTML : '');
+  result.PYTHON = repairPaste(result.PYTHON);
+  if (result.HTML) result.HTML = repairPaste(result.HTML);
+  if (pasted !== result.PYTHON + (result.HTML ? result.HTML : '')) notes.push('barres verticales rétablies (collage abîmé)');
   let py = result.PYTHON;
   for (const quote of ['"' + '"' + '"', "'" + "'" + "'", '"', "'"]) {
     const wrapped = quote + holder + quote;
