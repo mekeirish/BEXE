@@ -881,6 +881,7 @@ oui ou non (oui = sans console)
 const AI_FIELDS = { NOM: 'name', PYTHON: 'py', HTML: 'html', BIBLIOTHEQUES: 'reqs', HIDDEN: 'hidden', ARGUMENTS: 'extra' };
 const AI_CHECKS = { ONEFILE: 'onefile', WINDOWED: 'windowed' };
 let beforeAI = null;
+let lastRepairs = [];
 
 // Retire les lignes vides et les barrières ``` autour d'une section
 function cleanSection(lines) {
@@ -890,6 +891,109 @@ function cleanSection(lines) {
   while (start < end && junk(lines[start])) start++;
   while (end > start && junk(lines[end - 1])) end--;
   return lines.slice(start, end).join('\n');
+}
+function isWordChar(ch) {
+  if (!ch) return false;
+  return /[A-Za-z0-9_]/.test(ch);
+}
+// Remplace un mot entier (ThreadingTCPServer ne compte pas comme TCPServer)
+function replaceWord(text, word, replacement) {
+  let out = '';
+  let from = 0;
+  let count = 0;
+  while (true) {
+    const at = text.indexOf(word, from);
+    if (at < 0) break;
+    const whole = !isWordChar(text[at - 1]) && !isWordChar(text[at + word.length]);
+    out += text.slice(from, at) + (whole ? replacement : word);
+    if (whole) count++;
+    from = at + word.length;
+  }
+  return { text: out + text.slice(from), count };
+}
+// Insère une ligne après la docstring et les imports du début du Python
+function insertAfterImports(py, line) {
+  const NL = String.fromCharCode(10);
+  const lines = py.split(NL);
+  let last = -1;
+  let i = 0;
+  const skippable = text => (text.trim() === '' ? true : text.startsWith('#'));
+  while (i < lines.length && skippable(lines[i])) i++;
+  const triple = ['"' + '"' + '"', "'" + "'" + "'"].find(q => i < lines.length && lines[i].startsWith(q));
+  if (triple) {
+    let end = i;
+    if (lines[i].indexOf(triple, 3) < 0) {
+      end++;
+      while (end < lines.length - 1 && !lines[end].includes(triple)) end++;
+    }
+    last = end;
+    i = end + 1;
+  }
+  while (i < lines.length) {
+    const text = lines[i];
+    if (['import ', 'from '].some(start => text.startsWith(start))) {
+      let end = i;
+      if (text.includes('(') && !text.includes(')')) {
+        while (end < lines.length - 1 && !lines[end].includes(')')) end++;
+      }
+      last = end;
+      i = end + 1;
+    } else if (skippable(text)) {
+      i++;
+    } else {
+      break;
+    }
+  }
+  if (last < 0) lines.splice(0, 0, line, '');
+  else lines.splice(last + 1, 0, '', line);
+  return lines.join(NL);
+}
+// Un serveur local mono-thread se bloque sur les connexions préouvertes de WebView2 :
+// la fenêtre reste grise. On passe en multi-thread.
+function repairServers(py, notes) {
+  const NL = String.fromCharCode(10);
+  if (['ThreadingMixIn', 'ThreadingTCPServer', 'ThreadingHTTPServer'].some(word => py.includes(word))) return py;
+  const tcp = replaceWord(py, 'TCPServer', 'ThreadingTCPServer');
+  if (tcp.count) {
+    py = tcp.text;
+    notes.push('TCPServer remplacé par ThreadingTCPServer (évite la fenêtre grise)');
+    const hasImport = py.split(NL).some(line => line.trim() === 'import socketserver');
+    if (hasImport && !py.includes('daemon_threads')) {
+      py = insertAfterImports(py, 'socketserver.ThreadingTCPServer.daemon_threads = True' + NL + 'socketserver.ThreadingTCPServer.block_on_close = False');
+    }
+  }
+  const web = replaceWord(py, 'HTTPServer', 'ThreadingHTTPServer');
+  if (web.count) {
+    py = web.text;
+    notes.push('HTTPServer remplacé par ThreadingHTTPServer (évite la fenêtre grise)');
+  }
+  return py;
+}
+// Répare une réponse IA mal formée au lieu de la refuser. Renvoie la liste des corrections.
+function repairAI(result) {
+  const NL = String.fromCharCode(10);
+  const notes = [];
+  const holder = '{{HTML_PAGE}}';
+  let py = result.PYTHON;
+  for (const quote of ['"' + '"' + '"', "'" + "'" + "'", '"', "'"]) {
+    const wrapped = quote + holder + quote;
+    if (py.includes(wrapped)) {
+      py = py.split(wrapped).join(holder);
+      notes.push('guillemets retirés autour de ' + holder);
+    }
+  }
+  const html = result.HTML ? result.HTML : '';
+  const hasLine = py.split(NL).some(line => line.trim().startsWith('HTML_PAGE') && line.includes('='));
+  if (html.trim() && !py.includes(holder) && !hasLine) {
+    py = insertAfterImports(py, 'HTML_PAGE = ' + holder);
+    notes.push('ligne HTML_PAGE = ' + holder + ' ajoutée au Python');
+  }
+  if (py.includes(holder) && !html.trim()) {
+    result.HTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body></body></html>';
+    notes.push('section HTML vide : page vide ajoutée');
+  }
+  result.PYTHON = repairServers(py, notes);
+  return notes;
 }
 
 function parseAI(text) {
@@ -915,10 +1019,7 @@ function parseAI(text) {
   const result = {};
   for (const name in raw) result[name] = cleanSection(raw[name]);
   if (!result.PYTHON) throw new Error('Le code Python est absent.');
-  const usesHtml = result.PYTHON.includes('{{HTML_PAGE}}');
-  if (usesHtml && !result.HTML) throw new Error('Le Python attend du HTML, mais la section HTML est vide.');
-  if (!usesHtml && result.HTML) throw new Error('Il y a du HTML, mais {{HTML_PAGE}} manque dans le Python.');
-  if (/["']\{\{HTML_PAGE\}\}["']/.test(result.PYTHON)) throw new Error('{{HTML_PAGE}} ne doit pas être entre guillemets.');
+  lastRepairs = repairAI(result);
   for (const name in AI_CHECKS) {
     if (name in result && !/^(oui|non)$/i.test(result[name].trim())) throw new Error(name + ' doit valoir oui ou non.');
   }
@@ -1027,7 +1128,7 @@ function applyAI(text) {
   $('aiText').value = '';
   $('aiBox').hidden = true;
   $('aiUndo').hidden = false;
-  aiMessage('✅ Champs remplis : ' + Object.keys(result).join(', '));
+  aiMessage('✅ Champs remplis : ' + Object.keys(result).join(', ') + (lastRepairs.length ? ' — corrections automatiques : ' + lastRepairs.join(' ; ') : ''));
   return true;
 }
 
