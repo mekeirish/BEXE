@@ -239,12 +239,16 @@ if cfg["icon"]:
 for module in cfg["hidden"].split(","):
     if module.strip():
         cmd += ["--hidden-import", module.strip()]
-if cfg.get("files"):
+if cfg.get("files") or cfg["icon"]:
     # Seuls les fichiers choisis cette fois sont embarqués
     bundle = Path("fichiers").resolve()
     bundle.mkdir(exist_ok=True)
-    for filename in cfg["files"]:
+    for filename in cfg.get("files", []):
         shutil.copy(src / "files" / filename, bundle / filename)
+    if cfg["icon"] and not (bundle / "icon.png").exists():
+        # L'icône choisie est aussi disponible dans le programme : fichiers/icon.png
+        from PIL import Image
+        Image.open(src / "icon.ico").convert("RGBA").save(bundle / "icon.png")
     cmd += ["--add-data", f"{bundle}{os.pathsep}fichiers"]
 cmd += shlex.split(cfg["extra"])
 cmd.append("app_to_build.py")
@@ -468,12 +472,47 @@ function checkScripts(html) {
   }
   return problems;
 }
+// Vrai contrôle de syntaxe Python 3.12 (Pyodide, chargé une seule fois). Renvoie null si indisponible.
+let pyodideLoading = null;
+function loadPyodideOnce() {
+  if (!pyodideLoading) {
+    pyodideLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      script.onload = () => loadPyodide().then(resolve, reject);
+      script.onerror = () => reject(new Error('Pyodide indisponible'));
+      document.head.appendChild(script);
+    });
+  }
+  return pyodideLoading;
+}
+async function checkPythonReal(py) {
+  try {
+    const timeout = new Promise((resolve, reject) => setTimeout(() => reject(new Error('délai dépassé')), 25000));
+    const pyodide = await Promise.race([loadPyodideOnce(), timeout]);
+    pyodide.globals.set('SRC', py.split('{{HTML_PAGE}}').join('""'));
+    return pyodide.runPython([
+      'def bexe_check(src):',
+      '    try:',
+      '        compile(src, "app.py", "exec")',
+      '        return ""',
+      '    except SyntaxError as error:',
+      '        return "ligne %s : %s" % (error.lineno, error.msg)',
+      'bexe_check(SRC)'
+    ].join('\n'));
+  } catch (e) {
+    pyodideLoading = null;
+    return null;
+  }
+}
 // Avant la compilation : répare le collage puis signale les erreurs de syntaxe probables
-function preflight() {
+async function preflight() {
   const changed = repairFields();
   if (changed) aiMessage('🔧 Collage réparé dans ' + changed + ' champ(s) : barres verticales rétablies.');
   const problems = [];
-  const python = checkPython($('py').value);
+  aiMessage('Contrôle de la syntaxe Python...');
+  const real = await checkPythonReal($('py').value);
+  const python = real === null ? checkPython($('py').value) : real;
   if (python) problems.push('Python, ' + python);
   checkScripts($('html').value).forEach(item => problems.push(item));
   if (!problems.length) return true;
@@ -525,7 +564,18 @@ const PIP_NAMES = {
   cv2: 'opencv-python', numpy: 'numpy', pandas: 'pandas', openpyxl: 'openpyxl', docx: 'python-docx',
   pptx: 'python-pptx', fitz: 'PyMuPDF', pypdf: 'pypdf', reportlab: 'reportlab', bs4: 'beautifulsoup4',
   yaml: 'pyyaml', psutil: 'psutil', pyautogui: 'pyautogui', pyperclip: 'pyperclip',
-  win32api: 'pywin32', win32com: 'pywin32', win32print: 'pywin32', dotenv: 'python-dotenv'
+  win32api: 'pywin32', win32com: 'pywin32', win32print: 'pywin32', dotenv: 'python-dotenv',
+  flask_socketio: 'flask-socketio', simple_websocket: 'simple-websocket', pynput: 'pynput', mss: 'mss',
+  uiautomation: 'uiautomation', qrcode: 'qrcode[pil]', pystray: 'pystray', zeroconf: 'zeroconf',
+  comtypes: 'comtypes', flask_cors: 'flask-cors'
+};
+// Options PyInstaller ajoutées automatiquement pour les bibliothèques qui en ont besoin
+const LIB_OPTIONS = {
+  flask_socketio: { pip: ['simple-websocket'], hidden: ['engineio.async_drivers.threading', 'simple_websocket'] },
+  uiautomation: { hidden: ['comtypes'], extra: ['--collect-all uiautomation'] },
+  pystray: { hidden: ['pystray._win32'] },
+  zeroconf: { extra: ['--collect-all zeroconf'] },
+  qrcode: { extra: ['--collect-all qrcode'] }
 };
 
 function addMissingLibs() {
@@ -541,13 +591,38 @@ function addMissingLibs() {
   modules.forEach(module => {
     if (!Object.prototype.hasOwnProperty.call(PIP_NAMES, module)) return;
     const pip = PIP_NAMES[module];
-    if (!present.includes(pip.toLowerCase()) && !added.includes(pip)) added.push(pip);
+    if (!present.includes(clean(pip)) && !added.includes(pip)) { added.push(pip); present.push(clean(pip)); }
   });
+  // Paquets, imports cachés et arguments PyInstaller propres aux bibliothèques connues
+  const hiddenList = $('hidden').value.split(',').map(item => item.trim()).filter(Boolean);
+  let extraText = $('extra').value.trim();
+  const notes = [];
+  const wanted = [];
+  modules.forEach(module => {
+    if (Object.prototype.hasOwnProperty.call(LIB_OPTIONS, module)) wanted.push(LIB_OPTIONS[module]);
+  });
+  if ($('py').value.includes('ImageTk')) wanted.push({ hidden: ['PIL.ImageTk'] });
+  for (const option of wanted) {
+    (option.pip || []).forEach(pip => {
+      if (!present.includes(clean(pip)) && !added.includes(pip)) { added.push(pip); present.push(clean(pip)); }
+    });
+    (option.hidden || []).forEach(item => {
+      if (!hiddenList.includes(item)) { hiddenList.push(item); notes.push('import caché ' + item); }
+    });
+    (option.extra || []).forEach(argument => {
+      if (!extraText.includes(argument)) { extraText = (extraText + ' ' + argument).trim(); notes.push(argument); }
+    });
+  }
+  if (notes.length) {
+    $('hidden').value = hiddenList.join(',');
+    $('extra').value = extraText;
+    save();
+  }
   if (added.length) {
     $('reqs').value = ($('reqs').value.trim() + '\n' + added.join('\n')).trim();
     save();
   }
-  return added;
+  return added.concat(notes);
 }
 
 function fileToBase64(file) {
@@ -936,8 +1011,11 @@ async function build() {
   }
 }
 
-$('go').addEventListener('click', () => {
-  if (preflight()) build();
+$('go').addEventListener('click', async () => {
+  $('go').disabled = true;
+  const ok = await preflight();
+  $('go').disabled = false;
+  if (ok) build();
 });
 $('files').addEventListener('change', () => {
   const names = attachedFiles().map(item => item.name);
@@ -1194,6 +1272,7 @@ Robustesse :
 
 Compilation :
 - ONEFILE : oui, sauf demande contraire. Remplis toi-même toutes les options.
+- Si une icône est choisie dans Bexe, l'image est aussi disponible dans le fichier fichiers/icon.png (même chemin que les fichiers joints) : utilise-la, si elle existe, pour l'icône de la fenêtre et de la zone de notification.
 - Ne mets jamais de token, de clé ni de mot de passe dans le code : le dépôt peut être public.
 - N'ouvre une adresse en ligne que si je te l'ai demandé. Ne laisse aucun texte à remplacer à la main.`;
 }
