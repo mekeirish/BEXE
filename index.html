@@ -549,20 +549,6 @@ async function preflight() {
   const NL = String.fromCharCode(10);
   return confirm('Erreurs probables détectées :' + NL + problems.join(NL) + NL + NL + 'Compiler quand même ?');
 }
-// Renvoie un message si le code est visiblement cassé, sinon une chaîne vide
-function checkProject(py, html) {
-  if (py.includes('\\vert')) return 'Le Python contient encore « \\vert » : une barre verticale a été abîmée par un copier-coller. Remplace-la à la main.';
-  if (html.includes('\\vert')) return 'Le HTML contient encore « \\vert » : une barre verticale a été abîmée par un copier-coller. Remplace-la à la main.';
-  for (const found of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (/\b(src|type)\s*=/i.test(found[1])) continue;
-    try {
-      new Function(found[2]);
-    } catch (e) {
-      return 'Erreur de syntaxe JavaScript dans le HTML : ' + e.message;
-    }
-  }
-  return '';
-}
 
 // N'importe quelle image -> PNG carré 256x256, sans déformation (fond transparent)
 function iconToBase64(file) {
@@ -1451,40 +1437,33 @@ function licencePrompt(name) {
   return `
 
 Version payante (licence) :
-- C'est un produit vendu : l'app ne doit fonctionner qu'avec une clé de licence valide (forme ${licence.product.prefix}-XXXX-XXXX).
-- Bexe insère lui-même le module de licence juste après les imports, au moment de compiler. Il fournit les fonctions licence_ensure(), licence_check(), licence_activate(cle) et licence_saved_key(). Ne les écris pas, et n'utilise aucun nom qui commence par licence_, LICENCE_ ou _lic_ pour autre chose.
+- Bexe ajoute lui-même, au moment de compiler, le module de licence et le contrôle au démarrage. N'écris rien pour la licence.
+- N'utilise aucun nom qui commence par licence_, LICENCE_ ou _lic_.
 - Si le code actuel contient un bloc qui commence par « ${LIC_START} » et finit par « ${LIC_END} », retire ce bloc de ta réponse : Bexe le remet à jour.
-- Tout au début du bloc if __name__ == "__main__":, avant de lancer le serveur, la fenêtre ou le moindre traitement, écris exactement :
-    if not licence_ensure():
-        sys.exit(0)
-  avec import sys en haut du fichier. licence_ensure() demande la clé dans une petite fenêtre Windows quand il le faut.
-- Ne change rien d'autre pour la licence. L'interface HTML ne doit offrir aucun moyen de contourner ce contrôle.`;
+- L'interface HTML ne doit offrir aucun moyen de contourner la licence.`;
 }
-// Retire le bloc de licence du Python (s'il y est)
-function licStrip(py) {
-  const start = py.indexOf(LIC_START);
-  const end = py.indexOf(LIC_END);
-  if (start < 0 || end < start) return py;
-  return py.slice(0, start) + py.slice(end + LIC_END.length);
-}
-// Met le module de licence à jour, ou l'insère juste après les imports
+// Met le module de licence à jour (ou l'insère après les imports), avec le contrôle au démarrage :
+// l'app s'arrête tout de suite si aucune licence valide n'est obtenue, avant le moindre traitement.
 function licInject(py, code) {
+  const NL = String.fromCharCode(10);
+  const guard = [
+    '',
+    'if __name__ == "__main__" and not licence_ensure():',
+    '    import sys as _lic_sys',
+    '    _lic_sys.exit(0)',
+    ''
+  ].join(NL);
+  const block = code.trim().replace(LIC_END, guard + LIC_END);
   const start = py.indexOf(LIC_START);
   const end = py.indexOf(LIC_END);
-  if (start >= 0 && end > start) return py.slice(0, start) + code.trim() + py.slice(end + LIC_END.length);
-  return insertAfterImports(py, code.trim());
+  if (start >= 0 && end > start) return py.slice(0, start) + block + py.slice(end + LIC_END.length);
+  return insertAfterImports(py, block);
 }
-// Dernières vérifications de licence avant l'envoi sur GitHub
+// Dernière vérification de licence avant l'envoi sur GitHub
 function licBeforeBuild(licence) {
   const py = $('py').value;
-  if (!licence) {
-    if (py.includes(LIC_START) || /licence_ensure\s*\(/.test(py)) {
-      return confirm('Le code contient la licence, mais la version payante n\'est pas activée pour ce nom dans Bexe : le module ne sera pas mis à jour.\nCompiler quand même ?');
-    }
-    return true;
-  }
-  if (!/licence_ensure\s*\(/.test(licStrip(py))) {
-    return confirm('Version payante activée, mais le Python n\'appelle pas licence_ensure() : l\'EXE démarrerait sans demander de clé.\nFais « Demande IA » pour que l\'IA l\'ajoute.\n\nCompiler quand même ?');
+  if (!licence && py.includes(LIC_START)) {
+    return confirm('Le code contient la licence, mais la version payante n\'est pas activée pour ce nom dans Bexe : le module ne sera pas mis à jour.\nCompiler quand même ?');
   }
   return true;
 }
