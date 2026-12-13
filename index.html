@@ -89,6 +89,32 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
   <label for="name">Nom de l'application (son dépôt est créé automatiquement)</label>
   <input type="text" id="name" placeholder="Obligatoire, ex : Bexe">
 </section>
+<section id="licBox">
+  <label class="check"><input type="checkbox" id="licOn"> 🔑 Version payante (protégée par licence)</label>
+  <p id="licInfo" style="font-size:12px; color:#9ca3af; margin:6px 0 0" hidden></p>
+  <button id="licEdit" class="alt" hidden>Modifier la licence</button>
+  <div id="licForm" hidden>
+    <label for="licUrl">Adresse du Worker de licences (mémorisée)</label>
+    <input type="text" id="licUrl" placeholder="https://licences.ton-sous-domaine.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="licPass">Mot de passe admin des licences (jamais enregistré)</label>
+    <input type="password" id="licPass" autocomplete="off">
+    <label for="licName">Nom du produit (affiché dans Workode)</label>
+    <input type="text" id="licName">
+    <label for="licId">Identifiant du produit (définitif)</label>
+    <input type="text" id="licId" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="licPrefix">Préfixe des clés (définitif)</label>
+    <input type="text" id="licPrefix" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label for="licDevices">PC par clé</label>
+    <input type="text" id="licDevices" inputmode="numeric" value="1">
+    <label for="licDays">Tolérance hors ligne (jours)</label>
+    <input type="text" id="licDays" inputmode="numeric" value="7">
+    <div class="row" style="margin-top:8px">
+      <button id="licCancel" class="alt">Annuler</button>
+      <button id="licOk">Valider</button>
+    </div>
+    <p id="licMsg" style="font-size:13px" hidden></p>
+  </div>
+</section>
 <div class="row">
   <button id="askAI" class="alt">Demande IA</button>
   <button id="replyAI" class="alt">Réponse IA</button>
@@ -956,8 +982,20 @@ async function build() {
   ['download', 'copyLink', 'runLink', 'copyErr'].forEach(id => $(id).hidden = true);
 
   try {
+    const licence = licCurrent();
+    if (!licBeforeBuild(licence)) return show('Annulé.');
     show('Envoi sur GitHub...', added.length ? 'Bibliothèques ajoutées : ' + added.join(', ') : '');
-    const { full, owner, isPrivate, branch } = await ensureRepo(name, $('public').checked);
+    const repoInfo = await ensureRepo(name, $('public').checked && !licence);
+    const { full, owner, branch } = repoInfo;
+    let isPrivate = repoInfo.isPrivate;
+    // Un produit payant ne doit pas exposer son code (ni sa vérification de licence)
+    if (licence && !isPrivate) {
+      if (!confirm('Version payante : le dépôt ' + name + ' est public, donc son code et sa vérification de licence sont visibles de tous.\nLe passer en privé maintenant ?')) return show('Annulé : un produit payant doit être dans un dépôt privé.');
+      await gh(full, 'PATCH', { private: true });
+      isPrivate = true;
+      $('public').checked = false;
+      save();
+    }
     // Protège un projet modifié ailleurs, ou remplacé sans avoir été ouvert
     const head = (await gh(`${full}/git/ref/heads/${branch}`)).object.sha;
     if (opened && head !== project.sha && !confirm('Le dépôt a été modifié depuis son ouverture. Écraser avec la version affichée ?')) return show('Annulé : rouvre le projet depuis « Mes projets ».');
@@ -983,7 +1021,7 @@ async function build() {
       '.github/workflows/bexe.yml': $('tplWorkflow').textContent.trim() + '\n',
       'build/build.py': $('tplBuild').textContent.trim() + '\n',
       'build/config.json': JSON.stringify(config, null, 2),
-      'build/app.py': $('py').value,
+      'build/app.py': licence ? licInject($('py').value, licence.code) : $('py').value,
       'build/page.html': $('html').value || '\n',
       'build/requirements.txt': $('reqs').value + '\n'
     };
@@ -1248,7 +1286,7 @@ ${list.map(item => '- ' + item.name).join('\n')}
 }
 
 function buildPrompt(name) {
-  return AI_PROMPT + filesPrompt(name) + `
+  return AI_PROMPT + filesPrompt(name) + licencePrompt(name) + `
 
 Informations à utiliser telles quelles :
 - Section NOM : ${name}
@@ -1276,6 +1314,198 @@ Compilation :
 - Ne mets jamais de token, de clé ni de mot de passe dans le code : le dépôt peut être public.
 - N'ouvre une adresse en ligne que si je te l'ai demandé. Ne laisse aucun texte à remplacer à la main.`;
 }
+const LIC_START = '# ===== LICENCE';
+const LIC_END = '# ===== FIN LICENCE =====';
+function licStorageKey(name) {
+  return 'bexe-lic-' + name.trim().toLowerCase();
+}
+// Licence validée pour le nom affiché, ou null
+function licCurrent() {
+  const name = $('name').value.trim();
+  if (!name) return null;
+  try {
+    const data = JSON.parse(localStorage.getItem(licStorageKey(name)));
+    return data && data.code && data.product ? data : null;
+  } catch (e) {
+    return null;
+  }
+}
+// Identifiant et préfixe proposés à partir du nom de l'application
+function licSuggest(name) {
+  let id = name.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
+  if (id.length < 2) id = 'app-' + id;
+  let prefix = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  if (prefix.length < 2) prefix = 'APP';
+  return { id, prefix };
+}
+function licMsg(text) {
+  $('licMsg').textContent = text;
+  $('licMsg').hidden = !text;
+}
+// Met l'interrupteur et le résumé en accord avec le nom affiché
+function licRefresh() {
+  const licence = licCurrent();
+  const formOpen = !$('licForm').hidden;
+  $('licOn').checked = Boolean(licence) || formOpen;
+  $('licEdit').hidden = !licence || formOpen;
+  $('licInfo').hidden = !licence || formOpen;
+  if (licence) {
+    const p = licence.product;
+    $('licInfo').textContent = '✅ ' + p.name + ' (' + p.id + ') · clés ' + p.prefix + '-XXXX-XXXX · ' + p.maxDevices + ' PC par clé · ' + p.offlineDays + ' j hors ligne · dépôt privé';
+  }
+}
+function licShowForm(open) {
+  $('licForm').hidden = !open;
+  licMsg('');
+  if (open) {
+    const name = $('name').value.trim();
+    const licence = licCurrent();
+    const suggestion = licSuggest(name);
+    let url = '';
+    try { url = localStorage.getItem('bexe-lic-url') || ''; } catch (e) {}
+    $('licUrl').value = licence ? licence.url : url;
+    $('licPass').value = '';
+    $('licName').value = licence ? licence.product.name : name;
+    $('licId').value = licence ? licence.product.id : suggestion.id;
+    $('licPrefix').value = licence ? licence.product.prefix : suggestion.prefix;
+    $('licDevices').value = licence ? licence.product.maxDevices : 1;
+    $('licDays').value = licence ? licence.product.offlineDays : 7;
+    setTimeout(() => ($('licUrl').value ? $('licPass') : $('licUrl')).focus(), 50);
+  }
+  licRefresh();
+}
+// Appel admin au Worker de licences (le mot de passe ne sert qu'à cet appel)
+async function licWorker(url, password, method, path, body) {
+  let res;
+  try {
+    res = await fetch(url + path, {
+      method,
+      headers: Object.assign({ Authorization: 'Bearer ' + password }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) {
+    throw new Error('Worker de licences injoignable : vérifie l\'adresse.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error('Mot de passe admin refusé.');
+  if (/Route admin inconnue/.test(data.error || '')) throw new Error('Ton Worker de licences est trop ancien : dans Workode, onglet Licences, touche « Installer / mettre à jour ».');
+  if (!res.ok) throw new Error(data.error || ('Erreur HTTP ' + res.status));
+  return data;
+}
+// Crée ou met à jour le produit sur le Worker, puis récupère le module de licence
+async function licValidate() {
+  const name = $('name').value.trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) return licMsg('❌ Choisis d\'abord le nom de l\'application (en haut).');
+  const url = $('licUrl').value.trim().replace(/\/+$/, '');
+  const password = $('licPass').value;
+  const product = {
+    name: $('licName').value.trim() || name,
+    id: $('licId').value.trim().toLowerCase(),
+    prefix: $('licPrefix').value.trim().toUpperCase(),
+    type: 'exe',
+    maxDevices: parseInt($('licDevices').value, 10),
+    offlineDays: parseInt($('licDays').value, 10)
+  };
+  if (!/^https:\/\/[^\s/]+$/.test(url)) return licMsg('❌ Adresse invalide : https://licences.ton-sous-domaine.workers.dev');
+  if (!password) return licMsg('❌ Tape le mot de passe admin des licences.');
+
+  $('licOk').disabled = true;
+  licMsg('Connexion au Worker de licences...');
+  try {
+    await licWorker(url, password, 'GET', '/admin/ping');
+    const list = await licWorker(url, password, 'GET', '/admin/products');
+    const existing = (list.products || []).find(p => p.id === product.id);
+    if (existing && existing.type !== 'exe') throw new Error('Le produit « ' + product.id + ' » existe déjà mais n\'est pas un EXE : choisis un autre identifiant.');
+    // Produit déjà créé (dans Workode ou ici) : son préfixe ne change jamais
+    if (existing) product.prefix = existing.prefix;
+
+    const saved = await licWorker(url, password, 'PUT', '/admin/products/' + encodeURIComponent(product.id), product);
+    const kit = await licWorker(url, password, 'GET', '/admin/kit?product=' + encodeURIComponent(product.id));
+    if (kit.language !== 'python' || !kit.code.includes(LIC_START) || !kit.code.includes(LIC_END)) throw new Error('Module de licence reçu invalide.');
+
+    localStorage.setItem(licStorageKey(name), JSON.stringify({ url, product: saved.product, code: kit.code, at: Date.now() }));
+    try { localStorage.setItem('bexe-lic-url', url); } catch (e) {}
+    $('licPass').value = '';
+    $('public').checked = false;
+    save();
+    $('licForm').hidden = true;
+    licMsg('');
+    licRefresh();
+    aiMessage('🔑 Version payante prête pour ' + name + ' (' + (existing ? 'produit mis à jour' : 'produit créé') + '). Fais « Demande IA », puis « Réponse IA » et « Créer l\'EXE » : le module de licence sera inséré automatiquement.');
+  } catch (e) {
+    licMsg('❌ ' + e.message);
+  } finally {
+    $('licOk').disabled = false;
+  }
+}
+// Consignes ajoutées à « Demande IA » quand la version payante est activée
+function licencePrompt(name) {
+  const licence = licCurrent();
+  if (!licence) return '';
+  return `
+
+Version payante (licence) :
+- C'est un produit vendu : l'app ne doit fonctionner qu'avec une clé de licence valide (forme ${licence.product.prefix}-XXXX-XXXX).
+- Bexe insère lui-même le module de licence juste après les imports, au moment de compiler. Il fournit les fonctions licence_ensure(), licence_check(), licence_activate(cle) et licence_saved_key(). Ne les écris pas, et n'utilise aucun nom qui commence par licence_, LICENCE_ ou _lic_ pour autre chose.
+- Si le code actuel contient un bloc qui commence par « ${LIC_START} » et finit par « ${LIC_END} », retire ce bloc de ta réponse : Bexe le remet à jour.
+- Tout au début du bloc if __name__ == "__main__":, avant de lancer le serveur, la fenêtre ou le moindre traitement, écris exactement :
+    if not licence_ensure():
+        sys.exit(0)
+  avec import sys en haut du fichier. licence_ensure() demande la clé dans une petite fenêtre Windows quand il le faut.
+- Ne change rien d'autre pour la licence. L'interface HTML ne doit offrir aucun moyen de contourner ce contrôle.`;
+}
+// Retire le bloc de licence du Python (s'il y est)
+function licStrip(py) {
+  const start = py.indexOf(LIC_START);
+  const end = py.indexOf(LIC_END);
+  if (start < 0 || end < start) return py;
+  return py.slice(0, start) + py.slice(end + LIC_END.length);
+}
+// Met le module de licence à jour, ou l'insère juste après les imports
+function licInject(py, code) {
+  const start = py.indexOf(LIC_START);
+  const end = py.indexOf(LIC_END);
+  if (start >= 0 && end > start) return py.slice(0, start) + code.trim() + py.slice(end + LIC_END.length);
+  return insertAfterImports(py, code.trim());
+}
+// Dernières vérifications de licence avant l'envoi sur GitHub
+function licBeforeBuild(licence) {
+  const py = $('py').value;
+  if (!licence) {
+    if (py.includes(LIC_START) || /licence_ensure\s*\(/.test(py)) {
+      return confirm('Le code contient la licence, mais la version payante n\'est pas activée pour ce nom dans Bexe : le module ne sera pas mis à jour.\nCompiler quand même ?');
+    }
+    return true;
+  }
+  if (!/licence_ensure\s*\(/.test(licStrip(py))) {
+    return confirm('Version payante activée, mais le Python n\'appelle pas licence_ensure() : l\'EXE démarrerait sans demander de clé.\nFais « Demande IA » pour que l\'IA l\'ajoute.\n\nCompiler quand même ?');
+  }
+  return true;
+}
+$('licOn').addEventListener('change', () => {
+  if ($('licOn').checked) return licShowForm(true);
+  const licence = licCurrent();
+  if (!licence) return licShowForm(false);
+  const name = $('name').value.trim();
+  if (!confirm('Désactiver la version payante pour ' + name + ' ?\nBexe n\'insérera plus le module de licence. Si le code appelle encore licence_ensure(), demande à l\'IA de retirer la licence.')) {
+    $('licOn').checked = true;
+    return;
+  }
+  localStorage.removeItem(licStorageKey(name));
+  licShowForm(false);
+});
+$('licOk').addEventListener('click', licValidate);
+$('licCancel').addEventListener('click', () => licShowForm(false));
+$('licEdit').addEventListener('click', () => licShowForm(true));
+let licLastName = null;
+// Le nom change aussi par « Ouvrir » ou « Nouveau projet » : on suit le nom affiché
+const licWatch = setInterval(() => {
+  const name = $('name').value.trim();
+  if (name === licLastName) return;
+  licLastName = name;
+  if (!$('licForm').hidden) $('licForm').hidden = true;
+  licRefresh();
+}, 800);
 
 $('askAI').addEventListener('click', async () => {
   const name = $('name').value.trim();
