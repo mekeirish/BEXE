@@ -93,27 +93,31 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
   <label class="check"><input type="checkbox" id="licOn"> 🔑 Version payante (protégée par licence)</label>
   <p id="licInfo" style="font-size:12px; color:#9ca3af; margin:6px 0 0" hidden></p>
   <button id="licEdit" class="alt" hidden>Modifier la licence</button>
-  <div id="licForm" hidden>
-    <label for="licUrl">Adresse du Worker de licences (mémorisée)</label>
-    <input type="text" id="licUrl" placeholder="https://licences.ton-sous-domaine.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="licPass">Mot de passe admin des licences (jamais enregistré)</label>
-    <input type="password" id="licPass" autocomplete="off">
-    <label for="licName">Nom du produit (affiché dans Workode)</label>
-    <input type="text" id="licName">
-    <label for="licId">Identifiant du produit (définitif)</label>
-    <input type="text" id="licId" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="licPrefix">Préfixe des clés (définitif)</label>
-    <input type="text" id="licPrefix" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <label for="licDevices">PC par clé</label>
-    <input type="text" id="licDevices" inputmode="numeric" value="1">
-    <label for="licDays">Tolérance hors ligne (jours)</label>
-    <input type="text" id="licDays" inputmode="numeric" value="7">
+  <form id="licForm" onsubmit="return false" hidden>
+    <input type="text" name="username" autocomplete="username" value="licences-admin" style="display:none">
+    <label for="licPass">Mot de passe admin des licences (proposé par ton gestionnaire de mots de passe)</label>
+    <input type="password" id="licPass" name="password" autocomplete="current-password">
+    <details style="margin:10px 0 0; padding:8px">
+      <summary style="font-size:13px">Réglages (déjà remplis)</summary>
+      <label for="licUrl">Adresse du Worker de licences</label>
+      <input type="text" id="licUrl" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="licName">Nom du produit (affiché dans Workode)</label>
+      <input type="text" id="licName">
+      <label for="licId">Identifiant du produit (définitif)</label>
+      <input type="text" id="licId" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="licPrefix">Préfixe des clés (définitif)</label>
+      <input type="text" id="licPrefix" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <label for="licDevices">PC par clé</label>
+      <input type="text" id="licDevices" inputmode="numeric" value="1">
+      <label for="licDays">Tolérance hors ligne (jours)</label>
+      <input type="text" id="licDays" inputmode="numeric" value="7">
+    </details>
     <div class="row" style="margin-top:8px">
-      <button id="licCancel" class="alt">Annuler</button>
-      <button id="licOk">Valider</button>
+      <button type="button" id="licCancel" class="alt">Annuler</button>
+      <button type="submit" id="licOk">Valider</button>
     </div>
     <p id="licMsg" style="font-size:13px" hidden></p>
-  </div>
+  </form>
 </section>
 <div class="row">
   <button id="askAI" class="alt">Demande IA</button>
@@ -1316,6 +1320,8 @@ Compilation :
 }
 const LIC_START = '# ===== LICENCE';
 const LIC_END = '# ===== FIN LICENCE =====';
+// Adresse proposée tant qu'aucune autre n'a été validée
+const LIC_DEFAULT_URL = 'https://licences.mmm1747lb.workers.dev';
 function licStorageKey(name) {
   return 'bexe-lic-' + name.trim().toLowerCase();
 }
@@ -1330,11 +1336,12 @@ function licCurrent() {
     return null;
   }
 }
-// Identifiant et préfixe proposés à partir du nom de l'application
+// Identifiant et préfixe proposés à partir du nom de l'application (Remota-PC → remota-pc, REMOTA)
 function licSuggest(name) {
   let id = name.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
   if (id.length < 2) id = 'app-' + id;
-  let prefix = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  const firstWord = name.split(/[-_\s]+/)[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let prefix = (firstWord.length >= 2 ? firstWord : name.toUpperCase().replace(/[^A-Z0-9]/g, '')).slice(0, 12);
   if (prefix.length < 2) prefix = 'APP';
   return { id, prefix };
 }
@@ -1363,14 +1370,13 @@ function licShowForm(open) {
     const suggestion = licSuggest(name);
     let url = '';
     try { url = localStorage.getItem('bexe-lic-url') || ''; } catch (e) {}
-    $('licUrl').value = licence ? licence.url : url;
-    $('licPass').value = '';
+    $('licUrl').value = licence ? licence.url : (url || LIC_DEFAULT_URL);
     $('licName').value = licence ? licence.product.name : name;
     $('licId').value = licence ? licence.product.id : suggestion.id;
     $('licPrefix').value = licence ? licence.product.prefix : suggestion.prefix;
     $('licDevices').value = licence ? licence.product.maxDevices : 1;
     $('licDays').value = licence ? licence.product.offlineDays : 7;
-    setTimeout(() => ($('licUrl').value ? $('licPass') : $('licUrl')).focus(), 50);
+    setTimeout(() => $('licPass').focus(), 50);
   }
   licRefresh();
 }
