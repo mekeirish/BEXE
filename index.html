@@ -27,6 +27,20 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 .item:first-child { border-top: 0; }
 .item .row { margin: 0; }
 .item .row > * { flex: 1; margin-top: 6px; }
+select { width: 100%; background: #101010; color: #f3f4f6; border: 1px solid #333; border-radius: 8px; padding: 10px; font-size: 16px; }
+.seg { position: relative; display: flex; gap: 4px; padding: 4px; margin-top: 10px; background: #101010; border: 1px solid #2c2c2c; border-radius: 12px; }
+.seg label { flex: 1; margin: 0; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 9px 6px; border-radius: 9px; text-align: center; font-size: 14px; font-weight: 600; color: #9ca3af; cursor: pointer; transition: background .15s, color .15s; }
+.seg input:checked + span { background: #f59e0b; color: #000; }
+.seg input:focus-visible + span { outline: 2px solid #fbbf24; }
+/* Affiche seulement ce qui sert au type d'application choisi */
+body:not(.web) .web-only, body.web .py-only, body:not(.src-repo) .repo-only, body.src-repo .paste-only, body.src-repo .no-repo { display: none !important; }
+.hint { margin: 8px 0 0; font-size: 12px; color: #9ca3af; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inline { display: flex; gap: 8px; }
+.inline button { width: auto; margin: 0; padding: 0 16px; }
+details.sub { margin: 10px 0 0; padding: 10px; background: #141414; }
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
@@ -79,8 +93,8 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 <section id="projects" hidden></section>
 <section id="current" hidden>
   <strong id="currentName"></strong>
-  <label for="change">Ce que je veux changer (ajouté à « Demande IA »)</label>
-  <textarea id="change" style="height:70px; white-space:pre-wrap"></textarea>
+  <label for="change" class="py-only">Ce que je veux changer (ajouté à « Demande IA »)</label>
+  <textarea id="change" class="py-only" style="height:70px; white-space:pre-wrap"></textarea>
   <label class="check" id="keepIconRow"><input type="checkbox" id="keepIcon" checked> Garder l'icône actuelle</label>
   <div id="keptFiles"></div>
 </section>
@@ -88,6 +102,44 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 <section>
   <label for="name">Nom de l'application (son dépôt est créé automatiquement)</label>
   <input type="text" id="name" placeholder="Obligatoire, ex : Bexe">
+  <div class="seg" role="radiogroup" aria-label="Type d'application">
+    <label><input type="radio" name="mode" value="py" checked><span>🐍 Python</span></label>
+    <label><input type="radio" name="mode" value="web"><span>🌐 Site web</span></label>
+  </div>
+</section>
+<section id="webBox" class="web-only">
+  <div class="seg" style="margin-top:0" role="radiogroup" aria-label="Source du site">
+    <label><input type="radio" name="webSource" value="repo" checked><span>📦 Un de mes dépôts</span></label>
+    <label><input type="radio" name="webSource" value="paste"><span>📋 Coller le HTML</span></label>
+  </div>
+  <div class="repo-only">
+    <label for="webRepo">Dépôt du site</label>
+    <div class="inline">
+      <select id="webRepo"><option value="">Choisis un dépôt…</option></select>
+      <button id="webReload" class="alt" type="button" aria-label="Recharger la liste des dépôts">↻</button>
+    </div>
+    <label for="webFolder">Dossier du site (vide = racine du dépôt)</label>
+    <input type="text" id="webFolder" list="webFolders" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="racine">
+    <datalist id="webFolders"></datalist>
+    <p id="webInfo" class="hint"></p>
+  </div>
+  <p class="hint paste-only">Colle ta page complète (CSS et JS inclus) dans « Code HTML » plus bas.</p>
+  <details class="sub">
+    <summary>Fenêtre et données</summary>
+    <label for="winTitle">Titre de la fenêtre</label>
+    <input type="text" id="winTitle" placeholder="Nom de l'application">
+    <div class="pair">
+      <div><label for="winW">Largeur</label><input type="text" id="winW" inputmode="numeric" value="1100"></div>
+      <div><label for="winH">Hauteur</label><input type="text" id="winH" inputmode="numeric" value="800"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="winFull"> Plein écran au lancement</label>
+    <label class="check"><input type="checkbox" id="winDev"> Outils de développement (pour déboguer)</label>
+    <label for="winData">Données enregistrées</label>
+    <select id="winData">
+      <option value="exe">À côté de l'EXE (portable)</option>
+      <option value="appdata">Dans le profil Windows (AppData)</option>
+    </select>
+  </details>
 </section>
 <section id="licBox">
   <label class="check"><input type="checkbox" id="licOn"> 🔑 Version payante (protégée par licence)</label>
@@ -119,11 +171,11 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
     <p id="licMsg" style="font-size:13px" hidden></p>
   </form>
 </section>
-<div class="row">
+<div class="row py-only">
   <button id="askAI" class="alt">Demande IA</button>
   <button id="replyAI" class="alt">Réponse IA</button>
 </div>
-<section id="aiBox" hidden>
+<section id="aiBox" class="py-only" hidden>
   <label for="aiText">Colle ici toute la réponse de l'IA</label>
   <textarea id="aiText" spellcheck="false"></textarea>
   <button id="aiApply">Remplir les champs</button>
@@ -131,29 +183,36 @@ pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #9c
 <button id="aiUndo" class="alt" hidden>Annuler le remplissage</button>
 <p id="aiMsg" hidden></p>
 
-<section>
-  <label for="py">Code Python ({{HTML_PAGE}} reçoit le HTML)</label>
-  <textarea id="py" spellcheck="false"></textarea>
+<section class="no-repo">
+  <label for="py" class="py-only">Code Python ({{HTML_PAGE}} reçoit le HTML)</label>
+  <textarea id="py" class="py-only" spellcheck="false"></textarea>
   <label for="html">Code HTML de l'application</label>
   <textarea id="html" spellcheck="false"></textarea>
 </section>
 
 <details>
   <summary>Options</summary>
-  <label for="reqs">Bibliothèques Python (une par ligne)</label>
-  <textarea id="reqs" style="height:80px">flask
+  <label for="reqs" class="py-only">Bibliothèques Python (une par ligne)</label>
+  <textarea id="reqs" class="py-only" style="height:80px">flask
 pywebview</textarea>
-  <label for="icon">Icône : n'importe quelle image (préparée automatiquement)</label>
+  <label for="icon">Icône : n'importe quelle image (préparée automatiquement)<span class="web-only"> — sinon celle du dépôt</span></label>
   <input type="file" id="icon" accept="image/*">
+  <label for="arch">Windows</label>
+  <select id="arch">
+    <option value="x64">64 bits (recommandé)</option>
+    <option value="x86">32 bits (anciens PC)</option>
+  </select>
   <label class="check"><input type="checkbox" id="onefile" checked> Un seul fichier (--onefile)</label>
-  <label class="check"><input type="checkbox" id="windowed" checked> Sans console (--windowed)</label>
+  <label class="check py-only"><input type="checkbox" id="windowed" checked> Sans console (--windowed)</label>
   <label for="files">Fichiers joints (images, sons, modèles, données)</label>
   <input type="file" id="files" multiple>
   <p id="filesInfo"></p>
+  <div class="py-only">
   <label for="hidden">Hidden imports (virgules)</label>
   <input type="text" id="hidden">
   <label for="extra">Arguments PyInstaller en plus</label>
   <input type="text" id="extra" placeholder="--collect-all webview">
+  </div>
 </details>
 
 <button id="go">Créer l'EXE</button>
@@ -184,13 +243,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          architecture: '__BEXE_ARCH__'
       - name: Compilation
         run: python build/build.py
       - name: Publication
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release create "build-${{ github.run_number }}" out/* --title "Build ${{ github.run_number }}" --notes "Bexe" --target "${{ github.sha }}"
+        run: gh release create "build-${{ github.run_number }}" out/* --title "Build ${{ github.run_number }} (__BEXE_BITS__)" --notes "Bexe, Windows __BEXE_BITS__" --target "${{ github.sha }}"
 </script>
 
 <script type="text/plain" id="tplBuild">
@@ -280,6 +340,20 @@ if cfg.get("files") or cfg["icon"]:
         from PIL import Image
         Image.open(src / "icon.ico").convert("RGBA").save(bundle / "icon.png")
     cmd += ["--add-data", f"{bundle}{os.pathsep}fichiers"]
+if cfg.get("mode") == "web":
+    # Site web embarqué + réglages de la fenêtre
+    if not (src / "web" / "index.html").exists():
+        fail("Le site ne contient pas de index.html.")
+    web = Path("bexe_web").resolve()
+    if web.exists():
+        shutil.rmtree(web)
+    shutil.copytree(src / "web", web / "site")
+    settings = dict(cfg.get("web") or {}, name=name)
+    (web / "settings.json").write_text(json.dumps(settings, ensure_ascii=False), encoding="utf-8")
+    cmd += ["--add-data", f"{web}{os.pathsep}bexe_web"]
+if "webview" in modules and (src / "bexe_hook.py").exists():
+    # Message clair au lancement si WebView2 manque sur le PC
+    cmd += ["--runtime-hook", str((src / "bexe_hook.py").resolve())]
 cmd += shlex.split(cfg["extra"])
 cmd.append("app_to_build.py")
 run("Erreur PyInstaller", cmd)
@@ -290,6 +364,181 @@ if cfg["onefile"]:
     shutil.copy(Path("dist") / f"{name}.exe", out)
 else:
     shutil.make_archive(str(out / name), "zip", "dist", name)
+</script>
+
+<script type="text/plain" id="tplWebApp">
+import io
+import json
+import os
+import sys
+import threading
+import zlib
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote, urlsplit
+
+import webview
+
+# Application générée par Bexe (mode Site web) : le site est servi en local dans une fenêtre WebView2
+BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(BASE, "bexe_web")
+SITE = os.path.join(WEB, "site")
+FILES = os.path.join(BASE, "fichiers")
+with open(os.path.join(WEB, "settings.json"), encoding="utf-8") as handle:
+    SETTINGS = json.load(handle)
+
+# Désactive les service workers : sinon d'anciennes versions du site restent en cache
+NO_SW = (b"<scr" + b"ipt>(function(){var s=navigator.serviceWorker;if(!s)return;"
+         b"try{s.getRegistrations().then(function(r){r.forEach(function(x){x.unregister();});});}catch(e){}"
+         b"s.register=function(){return Promise.reject(new Error('Service worker desactive'));};})();</scr" + b"ipt>")
+
+TYPES = {
+    ".html": "text/html", ".htm": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
+    ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json",
+    ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon", ".wasm": "application/wasm",
+    ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".mp4": "video/mp4",
+    ".webm": "video/webm", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+    ".txt": "text/plain", ".pdf": "application/pdf",
+}
+
+
+def inject(body):
+    lower = body.lower()
+    start = lower.find(b"<head")
+    if start >= 0:
+        end = body.find(b">", start)
+        if end >= 0:
+            return body[:end + 1] + NO_SW + body[end + 1:]
+    return NO_SW + body
+
+
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map = dict(SimpleHTTPRequestHandler.extensions_map, **TYPES)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=SITE, **kwargs)
+
+    def translate_path(self, path):
+        clean = unquote(urlsplit(path).path)
+        if clean.startswith("/fichiers/") and os.path.isdir(FILES):
+            return os.path.join(FILES, os.path.basename(clean))
+        return super().translate_path(path)
+
+    def send_head(self):
+        path = self.translate_path(self.path)
+        if os.path.isdir(path) and urlsplit(self.path).path.endswith("/"):
+            path = os.path.join(path, "index.html")
+        if path.lower().endswith((".html", ".htm")) and os.path.isfile(path):
+            with open(path, "rb") as page:
+                body = inject(page.read())
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
+        return super().send_head()
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def start_server():
+    # Port fixe propre à l'application : les données (localStorage) restent liées à la même adresse
+    preferred = 20000 + zlib.crc32(SETTINGS["name"].encode("utf-8")) % 20000
+    for port in (preferred, 0):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server.server_address[1]
+
+
+def data_dir():
+    name = SETTINGS["name"]
+    appdata = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), name)
+    if SETTINGS.get("data") == "appdata":
+        choices = [appdata]
+    else:
+        choices = [os.path.join(os.path.dirname(os.path.abspath(sys.executable)), name + "-data"), appdata]
+    for folder in choices:
+        try:
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, ".bexe"), "w") as probe:
+                probe.write("ok")
+            return folder
+        except OSError:
+            continue
+    return None
+
+
+if __name__ == "__main__":
+    port = start_server()
+    try:
+        webview.settings["ALLOW_DOWNLOADS"] = True
+    except Exception:
+        pass
+    webview.create_window(
+        SETTINGS.get("title") or SETTINGS["name"],
+        "http://127.0.0.1:%d/" % port,
+        width=int(SETTINGS.get("width") or 1100),
+        height=int(SETTINGS.get("height") or 800),
+        fullscreen=bool(SETTINGS.get("fullscreen")),
+        min_size=(360, 480),
+        text_select=True,
+    )
+    webview.start(private_mode=False, storage_path=data_dir(), debug=bool(SETTINGS.get("devtools")))
+</script>
+
+<script type="text/plain" id="tplHook">
+# Bexe : vérifie que WebView2 est installé avant de lancer l'application
+import sys
+
+
+def _bexe_webview2_present():
+    import winreg
+    guid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+    paths = [
+        "SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\" + guid,
+        "SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\" + guid,
+    ]
+    for root in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        for path in paths:
+            for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+                try:
+                    with winreg.OpenKey(root, path, 0, winreg.KEY_READ | view) as key:
+                        version = winreg.QueryValueEx(key, "pv")[0]
+                        if version and version != "0.0.0.0":
+                            return True
+                except OSError:
+                    pass
+    return False
+
+
+def _bexe_check_webview2():
+    if sys.platform != "win32":
+        return
+    try:
+        if _bexe_webview2_present():
+            return
+        import ctypes
+        import webbrowser
+        text = ("Cette application a besoin de Microsoft Edge WebView2, qui semble absent de ce PC.\n\n"
+                "Oui : ouvrir la page de téléchargement (installe-le puis relance l'application).\n"
+                "Non : essayer quand même.")
+        if ctypes.windll.user32.MessageBoxW(0, text, "WebView2 manquant", 0x34) == 6:
+            webbrowser.open("https://go.microsoft.com/fwlink/p/?LinkId=2124703")
+            sys.exit(0)
+    except Exception:
+        pass
+
+
+_bexe_check_webview2()
 </script>
 
 <script>
@@ -322,8 +571,30 @@ const DEFAULT_HTML = `<!DOCTYPE html>
 </html>`;
 
 const $ = id => document.getElementById(id);
-const TEXTS = ['token', 'name', 'py', 'html', 'reqs', 'hidden', 'extra'];
-const CHECKS = ['public', 'onefile', 'windowed'];
+const TEXTS = ['token', 'name', 'py', 'html', 'reqs', 'hidden', 'extra',
+  'webRepo', 'webFolder', 'winTitle', 'winW', 'winH', 'winData', 'arch'];
+const CHECKS = ['public', 'onefile', 'windowed', 'winFull', 'winDev'];
+const RADIOS = ['mode', 'webSource'];
+
+function radio(name) {
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? checked.value : '';
+}
+
+function setRadio(name, value) {
+  const input = document.querySelector(`input[name="${name}"][value="${value}"]`);
+  if (input) input.checked = true;
+}
+
+// Remplit un champ ; pour une liste, ajoute la valeur si elle n'y est pas encore
+function setField(id, value) {
+  const el = $(id);
+  value = value === undefined || value === null ? '' : String(value);
+  if (el.tagName === 'SELECT' && value && !Array.from(el.options).some(o => o.value === value)) {
+    el.add(new Option(value.split('/').pop(), value));
+  }
+  el.value = value;
+}
 
 $('py').value = DEFAULT_PY;
 $('html').value = DEFAULT_HTML;
@@ -332,13 +603,15 @@ function save() {
   const data = {};
   TEXTS.forEach(id => data[id] = $(id).value);
   CHECKS.forEach(id => data[id] = $(id).checked);
+  RADIOS.forEach(name => data[name] = radio(name));
   try { localStorage.setItem('bexe', JSON.stringify(data)); } catch (e) {}
 }
 
 try {
   const data = JSON.parse(localStorage.getItem('bexe')) || {};
-  TEXTS.forEach(id => { if (id in data) $(id).value = data[id]; });
+  TEXTS.forEach(id => { if (id in data) setField(id, data[id]); });
   CHECKS.forEach(id => { if (id in data) $(id).checked = data[id]; });
+  RADIOS.forEach(name => { if (data[name]) setRadio(name, data[name]); });
 } catch (e) {}
 
 document.addEventListener('input', save);
@@ -540,11 +813,15 @@ async function preflight() {
   const changed = repairFields();
   if (changed) aiMessage('🔧 Collage réparé dans ' + changed + ' champ(s) : barres verticales rétablies.');
   const problems = [];
-  aiMessage('Contrôle de la syntaxe Python...');
-  const real = await checkPythonReal($('py').value);
-  const python = real === null ? checkPython($('py').value) : real;
-  if (python) problems.push('Python, ' + python);
-  checkScripts($('html').value).forEach(item => problems.push(item));
+  const web = radio('mode') === 'web';
+  if (!web) {
+    aiMessage('Contrôle de la syntaxe Python...');
+    const real = await checkPythonReal($('py').value);
+    const python = real === null ? checkPython($('py').value) : real;
+    if (python) problems.push('Python, ' + python);
+  }
+  // En mode dépôt, le site est lu sur GitHub au moment de compiler
+  if (!(web && radio('webSource') === 'repo')) checkScripts($('html').value).forEach(item => problems.push(item));
   if (!problems.length) return true;
   const NL = String.fromCharCode(10);
   return confirm('Erreurs probables détectées :' + NL + problems.join(NL) + NL + NL + 'Compiler quand même ?');
@@ -651,7 +928,7 @@ function fileToBase64(file) {
 }
 
 // Un seul commit pour tous les fichiers = une seule compilation
-async function pushFiles(full, branch, files, iconFile, attached) {
+async function pushFiles(full, branch, files, iconFile, attached, extra = []) {
   const ref = await gh(`${full}/git/ref/heads/${branch}`);
   const parent = await gh(`${full}/git/commits/${ref.object.sha}`);
   const tree = Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content }));
@@ -663,6 +940,15 @@ async function pushFiles(full, branch, files, iconFile, attached) {
     const blob = await gh(`${full}/git/blobs`, 'POST', { content: await fileToBase64(item.file), encoding: 'base64' });
     tree.push({ path: 'build/files/' + item.name, mode: '100644', type: 'blob', sha: blob.sha });
   }
+  // Fichiers du site déjà copiés, puis retrait des fichiers du site qui n'existent plus
+  tree.push(...extra);
+  const keepPaths = new Set(tree.map(item => item.path));
+  const oldTree = await gh(`${full}/git/trees/${parent.tree.sha}?recursive=1`).catch(() => ({ tree: [] }));
+  oldTree.tree.forEach(item => {
+    if (item.type === 'blob' && item.path.startsWith('build/web/') && !keepPaths.has(item.path)) {
+      tree.push({ path: item.path, mode: '100644', type: 'blob', sha: null });
+    }
+  });
   const newTree = await gh(`${full}/git/trees`, 'POST', { base_tree: parent.tree.sha, tree });
   const commit = await gh(`${full}/git/commits`, 'POST', {
     message: 'Bexe build ' + new Date().toISOString(),
@@ -677,8 +963,9 @@ const PROJECT_FILES = ['build/config.json', 'build/app.py', 'build/build.py', '.
 let project = null; // projet ouvert : { name, sha, icon, files }
 let cleanState = '';
 
-const snapshot = () => JSON.stringify(['py', 'html', 'reqs', 'hidden', 'extra', 'onefile', 'windowed']
-  .map(id => CHECKS.includes(id) ? $(id).checked : $(id).value));
+const snapshot = () => JSON.stringify(['py', 'html', 'reqs', 'hidden', 'extra', 'onefile', 'windowed', 'mode', 'webSource',
+  'webRepo', 'webFolder', 'winTitle', 'winW', 'winH', 'winFull', 'winDev', 'winData', 'arch']
+  .map(id => RADIOS.includes(id) ? radio(id) : CHECKS.includes(id) ? $(id).checked : $(id).value));
 
 function remember() {
   cleanState = snapshot();
@@ -788,7 +1075,8 @@ async function projectRow(entry) {
   const item = document.createElement('div');
   item.className = 'item';
   const title = document.createElement('strong');
-  title.textContent = entry.repo.name + (entry.repo.private ? ' (privé)' : '');
+  title.textContent = (entry.config.mode === 'web' ? '🌐 ' : '🐍 ') + entry.repo.name
+    + (entry.config.arch === 'x86' ? ' · 32 bits' : '') + (entry.repo.private ? ' (privé)' : '');
   const row = document.createElement('div');
   row.className = 'row';
   const open = document.createElement('button');
@@ -822,12 +1110,29 @@ async function openProject(repo) {
     if (!entry) throw new Error('Ce dépôt n\'a plus la structure Bexe.');
     const { paths, config } = entry;
     const text = async path => paths[path] ? readText(full, paths[path]) : '';
-    const [py, html, reqs] = await Promise.all([text('build/app.py'), text('build/page.html'), text('build/requirements.txt')]);
+    const isWeb = config.mode === 'web';
+    const w = config.web || {};
+    const [py, html, reqs] = await Promise.all([
+      isWeb ? DEFAULT_PY : text('build/app.py'),
+      text(isWeb ? 'build/web/index.html' : 'build/page.html'),
+      isWeb ? 'flask\npywebview' : text('build/requirements.txt')
+    ]);
 
     $('name').value = repo.name;
     $('py').value = py;
-    $('html').value = html.trim() ? html : '';
+    $('html').value = html.trim() && !(isWeb && w.source !== 'paste') ? html : '';
     $('reqs').value = reqs.trim();
+    setRadio('mode', isWeb ? 'web' : 'py');
+    setRadio('webSource', w.source === 'paste' ? 'paste' : 'repo');
+    setField('webRepo', w.repo || '');
+    $('webFolder').value = w.folder || '';
+    $('winTitle').value = w.title || '';
+    $('winW').value = w.width || 1100;
+    $('winH').value = w.height || 800;
+    $('winFull').checked = Boolean(w.fullscreen);
+    $('winDev').checked = Boolean(w.devtools);
+    setField('winData', w.data || 'exe');
+    setField('arch', config.arch === 'x86' ? 'x86' : 'x64');
     $('hidden').value = config.hidden || '';
     $('extra').value = config.extra || '';
     $('onefile').checked = config.onefile;
@@ -838,11 +1143,14 @@ async function openProject(repo) {
       name: repo.name,
       sha,
       icon: Boolean(config.icon && paths['build/icon.ico']),
+      iconFromRepo: Boolean(config.iconFromRepo),
       files: (config.files || []).filter(file => paths['build/files/' + file])
     };
     save();
     remember();
     showProject();
+    applyMode();
+    if (isWeb && w.source !== 'paste') refreshWebInfo(false);
     $('projects').hidden = true;
     aiMessage('✅ ' + repo.name + ' est ouvert.');
   } catch (e) {
@@ -868,6 +1176,17 @@ function newProject() {
   $('reqs').value = 'flask\npywebview';
   $('hidden').value = $('extra').value = '';
   $('onefile').checked = $('windowed').checked = $('public').checked = true;
+  setRadio('mode', 'py');
+  setRadio('webSource', 'repo');
+  $('webRepo').value = '';
+  $('webFolder').value = $('winTitle').value = '';
+  $('winW').value = 1100;
+  $('winH').value = 800;
+  $('winFull').checked = $('winDev').checked = false;
+  $('winData').value = 'exe';
+  $('arch').value = 'x64';
+  $('webInfo').textContent = '';
+  applyMode();
   resetInputs();
   project = null;
   save();
@@ -949,7 +1268,14 @@ async function build() {
   const name = $('name').value.trim();
   if (!$('token').value.trim()) { $('boxGit').open = true; return show('Ajoute ton token GitHub.'); }
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) return show('Nom obligatoire : lettres, chiffres, - ou _ (sans espaces).');
-  if (!$('py').value.trim()) return show('Le code Python est vide.');
+  const web = radio('mode') === 'web';
+  const fromRepo = web && radio('webSource') === 'repo';
+  if (!web && !$('py').value.trim()) return show('Le code Python est vide.');
+  if (web && !fromRepo && !$('html').value.trim()) return show('Colle le code HTML du site.');
+  if (fromRepo && !$('webRepo').value) return show('Choisis le dépôt du site.');
+  if (fromRepo && $('webRepo').value.split('/').pop().toLowerCase() === name.toLowerCase()) {
+    return show('Donne à l\'EXE un nom différent du dépôt du site (ex. ' + $('webRepo').value.split('/').pop() + '-PC) : Bexe crée son propre dépôt et ne touche pas au site.');
+  }
   $('py').value = repairPaste($('py').value);
   $('html').value = repairPaste($('html').value);
   const secret = new RegExp('gh[pousr]_[A-Za-z0-9]{30,}' + String.fromCharCode(124) + 'github_pat_[A-Za-z0-9_]{30,}');
@@ -966,7 +1292,7 @@ async function build() {
   if (forgotten.length && !confirm('Au dernier envoi, ces fichiers étaient joints : ' + forgotten.join(', ') + '. Compiler sans eux ?')) return;
   if (names.length && $('public').checked && !confirm('Dépôt public : ces fichiers seront visibles et téléchargeables par tous.\n' + names.join(', ') + '\nContinuer ?')) return;
   try { localStorage.setItem('bexe-files-' + name, JSON.stringify(names)); } catch (e) {}
-  const added = addMissingLibs();
+  const added = web ? [] : addMissingLibs();
   save();
   $('go').disabled = true;
   ['download', 'copyLink', 'runLink', 'copyErr'].forEach(id => $(id).hidden = true);
@@ -974,15 +1300,25 @@ async function build() {
   try {
     const licence = licCurrent();
     if (!licBeforeBuild(licence)) return show('Annulé.');
+    // Le site est lu avant tout : un site privé ne doit jamais finir dans un dépôt public
+    let source = null;
+    if (fromRepo) {
+      show('Lecture du site...');
+      source = await fetchWebTree($('webRepo').value);
+    }
+    const mustBePrivate = Boolean(licence) || Boolean(source && source.private);
     show('Envoi sur GitHub...', added.length ? 'Bibliothèques ajoutées : ' + added.join(', ') : '');
-    const repoInfo = await ensureRepo(name, $('public').checked && !licence);
+    const repoInfo = await ensureRepo(name, $('public').checked && !mustBePrivate);
     const { full, owner, branch } = repoInfo;
     let isPrivate = repoInfo.isPrivate;
-    // Un produit payant ne doit pas exposer son code (ni sa vérification de licence)
-    if (licence && !isPrivate) {
-      if (!confirm('Version payante : le dépôt ' + name + ' est public, donc son code et sa vérification de licence sont visibles de tous.\nLe passer en privé maintenant ?')) return show('Annulé : un produit payant doit être dans un dépôt privé.');
+    // Un produit payant ou un site privé ne doit pas exposer son code
+    if (mustBePrivate && !isPrivate) {
+      const why = licence ? 'Version payante : son code et sa vérification de licence' : 'Le site vient du dépôt privé ' + source.name + ' : son code';
+      if (!confirm(why + ' seraient visibles de tous dans le dépôt public ' + name + '.\nLe passer en privé maintenant ?')) return show('Annulé : ce projet doit être dans un dépôt privé.');
       await gh(full, 'PATCH', { private: true });
       isPrivate = true;
+    }
+    if (isPrivate && $('public').checked) {
       $('public').checked = false;
       save();
     }
@@ -991,36 +1327,64 @@ async function build() {
     if (opened && head !== project.sha && !confirm('Le dépôt a été modifié depuis son ouverture. Écraser avec la version affichée ?')) return show('Annulé : rouvre le projet depuis « Mes projets ».');
     if (!opened && await readFile(full, 'build/app.py') !== null && !confirm('Le projet ' + name + ' existe déjà. Remplacer son code (son icône et ses fichiers joints ne seront pas repris) ?')) return show('Annulé : ouvre-le depuis « Mes projets ».');
     const iconFile = $('icon').files[0];
-    const keepIcon = opened && project.icon && !iconFile && $('keepIcon').checked;
+    // Une icône reprise du dépôt du site est relue à chaque compilation (elle a pu changer)
+    const keepIcon = opened && project.icon && !iconFile && $('keepIcon').checked && !(fromRepo && project.iconFromRepo);
+    const arch = $('arch').value === 'x86' ? 'x86' : 'x64';
+    // Site web lu dans un dépôt : copie des fichiers (seuls les fichiers nouveaux ou modifiés sont transférés)
+    let webEntries = [];
+    let repoIcon = null;
+    if (fromRepo) {
+      const items = webFiles(source.tree, $('webFolder').value);
+      if (!items.some(item => item.rel === 'index.html')) throw new Error('Pas de index.html dans le dossier « ' + ($('webFolder').value || 'racine') + ' » de ' + source.name + '.');
+      if (items.reduce((total, item) => total + (item.size || 0), 0) > 50 * 1024 * 1024) throw new Error('Site trop lourd (50 Mo maximum).');
+      const known = await gh(`${full}/git/trees/${branch}?recursive=1`).then(data => new Set(data.tree.map(item => item.sha))).catch(() => new Set());
+      webEntries = await copyWebFiles(source.full, items, full, known);
+      repoIcon = webIcon(items);
+      if (repoIcon && !iconFile && !keepIcon) {
+        webEntries.push({ path: 'build/icon.ico', mode: '100644', type: 'blob', sha: repoIcon.sha });
+      } else {
+        repoIcon = null;
+      }
+    }
     const allFiles = [...kept, ...names];
     const html = $('html').value;
-    const writePage = Boolean(html.trim()) && await canWritePage(full);
+    const writePage = !web && Boolean(html.trim()) && await canWritePage(full);
     const hadPage = /"bexePage":\s*true/.test(await readFile(full, 'build/config.json') || '');
     const config = {
       name,
+      mode: web ? 'web' : 'py',
+      arch,
+      web: web ? webSettings() : null,
       onefile: $('onefile').checked,
-      windowed: $('windowed').checked,
-      icon: Boolean(iconFile) || keepIcon,
+      windowed: web ? true : $('windowed').checked,
+      icon: Boolean(iconFile) || keepIcon || Boolean(repoIcon),
+      iconFromRepo: Boolean(repoIcon) || Boolean(keepIcon && project.iconFromRepo),
       files: allFiles,
-      hidden: $('hidden').value,
-      extra: $('extra').value,
+      hidden: web ? '' : $('hidden').value,
+      extra: web ? '' : $('extra').value,
       bexePage: writePage || hadPage,
       stamp: Date.now() // garantit un changement, donc une nouvelle compilation
     };
+    const appPy = web ? $('tplWebApp').textContent.trim() + '\n' : $('py').value;
+    const workflow = $('tplWorkflow').textContent.trim()
+      .split('__BEXE_ARCH__').join(arch)
+      .split('__BEXE_BITS__').join(arch === 'x86' ? '32 bits' : '64 bits');
     const files = {
-      '.github/workflows/bexe.yml': $('tplWorkflow').textContent.trim() + '\n',
+      '.github/workflows/bexe.yml': workflow + '\n',
       'build/build.py': $('tplBuild').textContent.trim() + '\n',
+      'build/bexe_hook.py': $('tplHook').textContent.trim() + '\n',
       'build/config.json': JSON.stringify(config, null, 2),
-      'build/app.py': licence ? licInject($('py').value, licence.code) : $('py').value,
-      'build/page.html': $('html').value || '\n',
-      'build/requirements.txt': $('reqs').value + '\n'
+      'build/app.py': licence ? licInject(appPy, licence.code) : appPy,
+      'build/page.html': (web ? '' : $('html').value) || '\n',
+      'build/requirements.txt': (web ? 'pywebview' : $('reqs').value) + '\n'
     };
+    if (web && !fromRepo) files['build/web/index.html'] = $('html').value;
     if (writePage) {
       files['index.html'] = html;
       files['.nojekyll'] = '\n';
     }
-    const sha = await pushFiles(full, branch, files, iconFile, attached);
-    project = { name, sha, icon: config.icon, files: allFiles };
+    const sha = await pushFiles(full, branch, files, iconFile, attached, webEntries);
+    project = { name, sha, icon: config.icon, iconFromRepo: config.iconFromRepo, files: allFiles };
     $('files').value = '';
     $('icon').value = '';
     $('filesInfo').textContent = '';
@@ -1566,6 +1930,160 @@ $('aiUndo').addEventListener('click', () => {
   $('aiUndo').hidden = true;
   aiMessage('Anciennes valeurs restaurées.');
 });
+
+let webTree = null; // dépôt du site lu en dernier : { full, name, tree }
+let webReposLoaded = false;
+
+// Affiche seulement les champs utiles au type d'application choisi
+function applyMode() {
+  const web = radio('mode') === 'web';
+  const fromRepo = web && radio('webSource') === 'repo';
+  document.body.classList.toggle('web', web);
+  document.body.classList.toggle('src-repo', fromRepo);
+  if (fromRepo && !webReposLoaded && $('token').value.trim()) loadWebRepos();
+}
+
+function webInfo(text) {
+  $('webInfo').textContent = text;
+}
+
+async function loadWebRepos() {
+  if (!$('token').value.trim()) {
+    $('boxGit').open = true;
+    return webInfo('Ajoute ton token GitHub pour voir tes dépôts.');
+  }
+  webInfo('Chargement de tes dépôts…');
+  $('webReload').disabled = true;
+  try {
+    const repos = [];
+    for (let page = 1; page <= 10; page++) {
+      const batch = await gh(`/user/repos?affiliation=owner&sort=pushed&per_page=100&page=${page}`);
+      repos.push(...batch);
+      if (batch.length < 100) break;
+    }
+    const current = $('webRepo').value;
+    $('webRepo').replaceChildren(new Option('Choisis un dépôt…', ''));
+    repos.forEach(repo => $('webRepo').add(new Option(repo.name + (repo.private ? ' 🔒' : ''), repo.full_name)));
+    setField('webRepo', current);
+    webReposLoaded = true;
+    if (current) await refreshWebInfo(false);
+    else webInfo(repos.length + ' dépôts disponibles.');
+  } catch (e) {
+    webInfo('❌ ' + e.message);
+  } finally {
+    $('webReload').disabled = false;
+  }
+}
+
+async function fetchWebTree(full) {
+  const repo = await gh('/repos/' + full);
+  const data = await gh(`/repos/${full}/git/trees/${repo.default_branch}?recursive=1`);
+  return { full, name: repo.name, private: Boolean(repo.private), tree: data.tree };
+}
+
+// Fichiers du site dans le dossier choisi ; à la racine, les fichiers techniques sont ignorés
+function webFiles(tree, folder) {
+  const clean = (folder || '').trim().replace(/^\/+|\/+$/g, '');
+  const prefix = clean ? clean + '/' : '';
+  const rootSkip = /^(\.github\/|build\/|node_modules\/|main\.js$|package(-lock)?\.json$)/;
+  return tree
+    .filter(item => item.type === 'blob' && item.path.startsWith(prefix))
+    .map(item => Object.assign({}, item, { rel: item.path.slice(prefix.length) }))
+    .filter(item => !/(^|\/)\.git/.test(item.rel) && !(prefix === '' && rootSkip.test(item.rel)));
+}
+
+// Icône du site (Bmastercode crée icon.png en 512)
+function webIcon(items) {
+  for (const name of ['icon.png', 'icon-512.png', 'icon-192.png', 'favicon.png']) {
+    const found = items.find(item => item.rel === name);
+    if (found) return found;
+  }
+  return null;
+}
+
+async function refreshWebInfo(setDefaults) {
+  const full = $('webRepo').value;
+  $('webFolders').replaceChildren();
+  webTree = null;
+  if (!full) return webInfo('');
+  webInfo('Lecture du dépôt…');
+  try {
+    webTree = await fetchWebTree(full);
+  } catch (e) {
+    return webInfo(e.status === 409 ? '❌ Ce dépôt est vide.' : '❌ ' + e.message);
+  }
+  if (full !== $('webRepo').value) return;
+  const folders = webTree.tree
+    .filter(item => item.type === 'blob' && /(^|\/)index\.html$/.test(item.path) && !/node_modules\//.test(item.path))
+    .map(item => item.path.slice(0, -'index.html'.length).replace(/\/$/, ''));
+  folders.filter(Boolean).slice(0, 40).forEach(folder => $('webFolders').append(new Option(folder, folder)));
+  if (setDefaults) {
+    const electro = webTree.name + 'exe';
+    $('webFolder').value = folders.includes(electro) ? electro : folders.includes('') ? '' : (folders[0] || '');
+    if (!$('name').value.trim()) $('name').value = (webTree.name + '-PC').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 40);
+    if (!$('winTitle').value.trim()) $('winTitle').value = webTree.name;
+    save();
+  }
+  showWebSelection();
+}
+
+function showWebSelection() {
+  if (!webTree) return;
+  const items = webFiles(webTree.tree, $('webFolder').value);
+  if (!items.some(item => item.rel === 'index.html')) return webInfo('❌ Pas de index.html dans ce dossier.');
+  const size = items.reduce((total, item) => total + (item.size || 0), 0);
+  const icon = webIcon(items);
+  webInfo('✅ ' + items.length + ' fichier' + (items.length > 1 ? 's' : '') + ' · '
+    + (size / 1048576).toFixed(1).replace('.', ',') + ' Mo' + (icon ? ' · icône : ' + icon.rel : ''));
+}
+
+// Copie les fichiers du site dans le dépôt de l'EXE ; un fichier déjà présent (même contenu) n'est pas renvoyé
+async function copyWebFiles(sourceFull, items, target, known) {
+  const entries = [];
+  for (let i = 0; i < items.length; i += 6) {
+    show('Copie du site...', Math.min(i + 6, items.length) + ' / ' + items.length + ' fichiers');
+    entries.push(...await Promise.all(items.slice(i, i + 6).map(async item => {
+      const path = 'build/web/' + item.rel;
+      if (!item.size) return { path, mode: '100644', type: 'blob', content: '' };
+      if (!known.has(item.sha)) {
+        const blob = await gh(`/repos/${sourceFull}/git/blobs/${item.sha}`);
+        await gh(`${target}/git/blobs`, 'POST', { content: blob.content.replace(/\s/g, ''), encoding: 'base64' });
+      }
+      return { path, mode: '100644', type: 'blob', sha: item.sha };
+    })));
+  }
+  return entries;
+}
+
+function webSettings() {
+  const size = (id, fallback) => Math.min(4000, Math.max(300, parseInt($(id).value, 10) || fallback));
+  return {
+    source: radio('webSource') === 'paste' ? 'paste' : 'repo',
+    repo: radio('webSource') === 'paste' ? '' : $('webRepo').value,
+    folder: $('webFolder').value.trim().replace(/^\/+|\/+$/g, ''),
+    title: $('winTitle').value.trim() || $('name').value.trim(),
+    width: size('winW', 1100),
+    height: size('winH', 800),
+    fullscreen: $('winFull').checked,
+    devtools: $('winDev').checked,
+    data: $('winData').value === 'appdata' ? 'appdata' : 'exe'
+  };
+}
+
+document.addEventListener('change', event => {
+  if (['mode', 'webSource'].includes(event.target.name)) {
+    save();
+    applyMode();
+  }
+});
+$('webRepo').addEventListener('change', () => refreshWebInfo(true));
+$('webFolder').addEventListener('input', showWebSelection);
+$('webReload').addEventListener('click', loadWebRepos);
+$('token').addEventListener('change', () => {
+  webReposLoaded = false;
+  applyMode();
+});
+applyMode();
 </script>
 <!-- mastercode:modules:start -->
 <script>
