@@ -74,6 +74,18 @@ pre:empty, #filesInfo:empty, #webInfo:empty { display: none; }
 ::selection { background: rgba(245, 158, 11, .35); }
 @media (min-width: 700px) { body { padding-top: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#helpBtn { position: absolute; z-index: 30; top: calc(max(14px, env(safe-area-inset-top)) + 10px); right: max(16px, calc((100vw - 640px) / 2 + 2px)); width: 40px; min-height: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: #22242b; color: #fcd34d; font-size: 18px; font-weight: 800; box-shadow: inset 0 0 0 1px #34373f; }
+#help { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 0; background: #15161b; color: #e7e9ee; border: 1px solid #2a2d35; border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, .7); }
+#help[open] { display: flex; flex-direction: column; }
+#help::backdrop { background: rgba(5, 6, 8, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 12px 18px; border-bottom: 1px solid #25272e; font-size: 16px; }
+.help-head button { flex: none; width: 40px; min-height: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; font-size: 15px; }
+.help-body { min-height: 0; overflow-y: auto; padding: 4px 18px 20px; font-size: 14px; line-height: 1.5; color: #c9cdd6; -webkit-overflow-scrolling: touch; }
+.help-body h3 { margin: 18px 0 6px; font-size: 14.5px; color: #fcd34d; }
+.help-body ol, .help-body ul { margin: 0; padding-left: 20px; }
+.help-body li { margin: 4px 0; }
+.help-body p { margin: 6px 0 0; }
+.help-body b { color: #fff; font-weight: 650; }
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
@@ -259,6 +271,63 @@ pywebview</textarea>
   <button id="copyErr" class="alt" hidden>Copier l'erreur pour l'IA</button>
 </section>
 </main>
+<button id="helpBtn" type="button" aria-label="Aide : comment utiliser Bexe" title="Aide">?</button>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <strong id="helpTitle">Comment utiliser Bexe</strong>
+    <button id="helpClose" class="alt" type="button" aria-label="Fermer">✕</button>
+  </div>
+  <div class="help-body">
+    <h3>🔗 Avant tout</h3>
+    <ol>
+      <li>Ouvre <b>Connexion GitHub</b> et colle ton token (classic, cases <b>repo</b> et <b>workflow</b>).</li>
+      <li><b>Dépôt public</b> : téléchargement direct, mais code visible de tous. Décoche-le pour un projet client ou privé.</li>
+    </ol>
+    <h3>🐍 Application Python</h3>
+    <ol>
+      <li>Écris le nom de l'application : son dépôt est créé tout seul.</li>
+      <li><b>💬 Demande IA</b>, puis colle le prompt à ton IA.</li>
+      <li>Copie sa réponse, puis <b>📥 Réponse IA</b> : les champs se remplissent.</li>
+      <li><b>🚀 Créer l'EXE</b>, puis <b>Télécharger</b>.</li>
+    </ol>
+    <h3>🌐 Site web depuis un dépôt</h3>
+    <ol>
+      <li>Choisis <b>🌐 Site web</b>, puis <b>📦 Mes dépôts</b>.</li>
+      <li>Choisis le dépôt : le dossier, le nom (…-PC) et le titre se remplissent.</li>
+      <li>Vérifie la ligne ✅, puis <b>🚀 Créer l'EXE</b>.</li>
+    </ol>
+    <p>Le nom doit être différent de celui du dépôt du site, qui n'est jamais modifié.</p>
+    <h3>🌐 Site web collé</h3>
+    <ol>
+      <li><b>🌐 Site web</b>, puis <b>📋 Coller le HTML</b>.</li>
+      <li>Colle la page complète dans <b>Code HTML</b>, puis <b>🚀 Créer l'EXE</b>.</li>
+    </ol>
+    <h3>📂 Modifier un projet</h3>
+    <ol>
+      <li><b>📂 Mes projets</b>, puis <b>Ouvrir</b>.</li>
+      <li>Python : écris le changement, puis <b>Demande IA</b> → <b>Réponse IA</b>.</li>
+      <li>Site web : rien à faire, la dernière version du site est reprise.</li>
+      <li><b>🚀 Créer l'EXE</b>.</li>
+    </ol>
+    <h3>⚙️ Options</h3>
+    <ul>
+      <li><b>Icône</b> : n'importe quelle image (sinon celle du site).</li>
+      <li><b>Windows</b> : 64 bits par défaut, 32 bits pour les vieux PC.</li>
+      <li><b>Un seul fichier</b> : un .exe ; décoché, un zip.</li>
+      <li><b>Fichiers joints</b> : images, sons ou modèles embarqués dans l'EXE.</li>
+      <li><b>Fenêtre et données</b> (site web) : titre, taille, plein écran, emplacement des données.</li>
+    </ul>
+    <h3>🔑 Version payante</h3>
+    <p>Active-la avant <b>Demande IA</b> : Bexe ajoute la licence et passe le dépôt en privé.</p>
+    <h3>❌ En cas d'échec</h3>
+    <p><b>Copier l'erreur pour l'IA</b>, colle-la à ton IA, puis <b>Réponse IA</b> et <b>Créer l'EXE</b>.</p>
+    <h3>💻 Sur le PC</h3>
+    <ul>
+      <li>Si Windows bloque : clic droit sur le fichier → <b>Propriétés</b> → <b>Débloquer</b> (pour un zip, avant d'extraire).</li>
+      <li>Si WebView2 manque, l'EXE propose de l'installer.</li>
+    </ul>
+  </div>
+</dialog>
 
 <!-- Fichiers envoyés sur GitHub -->
 <script type="text/plain" id="tplWorkflow">
@@ -2117,6 +2186,19 @@ $('token').addEventListener('change', () => {
   applyMode();
 });
 applyMode();
+// Aide : fenêtre modale (ouverte simplement si le navigateur ne gère pas <dialog>)
+$('helpBtn').addEventListener('click', () => {
+  if ($('help').showModal) $('help').showModal();
+  else $('help').setAttribute('open', '');
+});
+$('helpClose').addEventListener('click', () => {
+  if ($('help').close) $('help').close();
+  else $('help').removeAttribute('open');
+});
+// Un appui en dehors de la fenêtre la ferme
+$('help').addEventListener('click', event => {
+  if (event.target === $('help')) $('helpClose').click();
+});
 </script>
 <!-- mastercode:modules:start -->
 <script>
