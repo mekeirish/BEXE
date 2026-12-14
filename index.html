@@ -9,17 +9,17 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: radial-gradient(130% 45% at 50% 0%, rgba(245, 158, 11, .12), transparent 62%) no-repeat, #0d0e11; color: #e7e9ee; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 main { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; }
-h1 { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-items: center; margin: 6px 2px 4px; font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+h1 { display: flex; align-items: center; gap: 10px; height: 40px; margin: 0 2px; font-size: 19px; line-height: 1; font-weight: 800; letter-spacing: -.01em; color: #fff; }
 section, details { padding: 14px; background: linear-gradient(180deg, #17181d, #141519); border: 1px solid #25272e; border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 12px 30px -20px rgba(0, 0, 0, .9); }
 summary { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 15px; font-weight: 700; color: #f1f2f5; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; }
 label { display: block; margin: 14px 2px 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: #9aa0b0; }
 input[type=text], input[type=password], textarea { width: 100%; min-height: 48px; padding: 12px 14px; background: #0d0e12; color: #f3f4f6; border: 1px solid #2a2d35; border-radius: 12px; font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
 textarea { height: 200px; min-height: 110px; resize: vertical; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px 0 0; font-size: 14.5px; font-weight: 500; letter-spacing: 0; color: #e7e9ee; cursor: pointer; }
-button, .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 12px 16px; margin-top: 10px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #1c1203; font-family: inherit; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .12s, filter .15s, opacity .15s; }
+button, .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; margin-top: 10px; border: 0; border-radius: 12px; background: #23252c; color: #eceef2; font-family: inherit; font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; box-shadow: inset 0 0 0 1px #30333c; transition: transform .12s, background .15s, opacity .15s; }
 button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.alt { background: #22242b; color: #e7e9ee; box-shadow: inset 0 0 0 1px #2e313a; }
-.ok { background: linear-gradient(180deg, #34d399, #10b981); color: #032619; }
+.alt { background: transparent; color: #d7dae2; box-shadow: inset 0 0 0 1px #2e313a; }
+.ok { background: rgba(16, 185, 129, .14); color: #6ee7b7; box-shadow: inset 0 0 0 1px rgba(16, 185, 129, .45); }
 pre { margin: 10px 0 0; padding: 12px; max-height: 280px; overflow: auto; background: #0b0c0f; border: 1px solid #23252c; border-radius: 12px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #aab0bf; white-space: pre-wrap; word-break: break-word; }
 [hidden] { display: none !important; }
 .row { display: flex; gap: 10px; margin: 0; }
@@ -27,13 +27,13 @@ pre { margin: 10px 0 0; padding: 12px; max-height: 280px; overflow: auto; backgr
 .item { padding: 12px 0; border-top: 1px solid #23252c; }
 .item:first-child { border-top: 0; }
 .item .row { margin: 0; }
-.item .row > * { flex: 1; min-height: 44px; margin-top: 8px; }
+.item .row > * { flex: 1; min-height: 40px; margin-top: 8px; }
 select { width: 100%; min-height: 48px; padding: 12px 40px 12px 14px; background: #0d0e12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b90a0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 15px center; color: #f3f4f6; border: 1px solid #2a2d35; border-radius: 12px; font-family: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
 .seg { position: relative; display: flex; gap: 4px; padding: 4px; margin-top: 12px; background: #0d0e12; border: 1px solid #25272e; border-radius: 14px; }
 .seg label { flex: 1; margin: 0; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg span { display: block; padding: 11px 6px; border-radius: 11px; text-align: center; font-size: 14.5px; font-weight: 650; color: #8b90a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
-.seg input:checked + span { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #1c1203; box-shadow: 0 6px 16px -8px rgba(245, 158, 11, .8); }
+.seg span { display: block; padding: 9px 6px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #8b90a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.seg input:checked + span { background: #262931; color: #fcd34d; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, .45); }
 .seg input:focus-visible + span { outline: 2px solid #fbbf24; }
 /* Affiche seulement ce qui sert au type d'application choisi */
 body:not(.web) .web-only, body.web .py-only, body:not(.src-repo) .repo-only, body.src-repo .paste-only, body.src-repo .no-repo { display: none !important; }
@@ -43,8 +43,8 @@ body:not(.web) .web-only, body.web .py-only, body:not(.src-repo) .repo-only, bod
 .inline button { flex: none; width: 50px; min-height: 48px; margin: 0; padding: 0; font-size: 18px; }
 details.sub { margin: 14px 0 0; padding: 12px; background: #101115; border-radius: 14px; box-shadow: none; }
 html { background: #0d0e11; color-scheme: dark; }
-h1::before { content: "EXE"; grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(140deg, #fcd34d, #f59e0b 55%, #b45309); color: #1c1203; font-size: 11px; font-weight: 900; letter-spacing: .05em; box-shadow: 0 8px 24px -6px rgba(245, 158, 11, .55), inset 0 1px 0 rgba(255, 255, 255, .45); }
-h1::after { content: "Python et sites web → .exe Windows"; grid-column: 2; margin-top: 3px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: #8b90a0; }
+h1::before { content: "EXE"; display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(140deg, #fcd34d, #f59e0b 55%, #b45309); color: #1c1203; font-size: 9.5px; font-weight: 900; letter-spacing: .04em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+h1::after { content: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 3px auto; border-right: 2px solid #8b90a0; border-bottom: 2px solid #8b90a0; transform: rotate(45deg); transition: transform .2s; }
 input:focus, textarea:focus, select:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
@@ -60,7 +60,7 @@ input[type=file]::file-selector-button { margin-right: 12px; padding: 11px 14px;
 #newBtn::before { content: "✨"; }
 #askAI::before { content: "💬"; }
 #replyAI::before { content: "📥"; }
-#go { position: sticky; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 20; min-height: 56px; border-radius: 16px; font-size: 16.5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 14px 30px -10px rgba(245, 158, 11, .65), 0 0 0 6px #0d0e11; }
+#go { position: sticky; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 20; min-height: 50px; border-radius: 14px; background: #f59e0b; color: #1c1203; font-size: 15.5px; font-weight: 700; box-shadow: 0 10px 24px -12px rgba(245, 158, 11, .55), 0 0 0 6px #0d0e11; }
 #go::before { content: "🚀"; }
 #aiMsg { margin: 0; padding: 12px 14px; background: #1a1710; border: 1px solid #3b3112; border-radius: 14px; font-size: 13.5px; line-height: 1.5; color: #f3e3b5; overflow-wrap: anywhere; }
 #current { background: linear-gradient(180deg, #1c1910, #151410); border-color: rgba(245, 158, 11, .35); }
@@ -72,9 +72,16 @@ input[type=file]::file-selector-button { margin-right: 12px; padding: 11px 14px;
 pre:empty, #filesInfo:empty, #webInfo:empty { display: none; }
 #filesInfo { margin: 8px 2px 0; font-size: 13px; color: #9aa0b0; }
 ::selection { background: rgba(245, 158, 11, .35); }
-@media (min-width: 700px) { body { padding-top: 28px; } }
+@media (min-width: 700px) { body { padding-top: 28px; } #topIcons { top: 29px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-#helpBtn { position: absolute; z-index: 30; top: calc(max(14px, env(safe-area-inset-top)) + 10px); right: max(16px, calc((100vw - 640px) / 2 + 2px)); width: 40px; min-height: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: #22242b; color: #fcd34d; font-size: 18px; font-weight: 800; box-shadow: inset 0 0 0 1px #34373f; }
+#topIcons { position: absolute; z-index: 30; top: calc(max(14px, env(safe-area-inset-top)) + 1px); right: max(14px, calc((100vw - 640px) / 2)); display: flex; gap: 6px; }
+.ico { position: relative; display: grid; place-items: center; width: 38px; min-height: 38px; height: 38px; margin: 0; padding: 0; border-radius: 12px; background: #1b1c21; color: #e7e9ee; font-size: 16px; box-shadow: inset 0 0 0 1px #2c2f37; }
+.ico.active { background: #2a2416; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, .5); }
+#helpBtn { color: #fcd34d; font-size: 17px; font-weight: 800; }
+#gitBtn::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px #1b1c21; }
+#gitBtn.on::after { background: #22c55e; }
+.row:has(#listBtn) { display: none; }
+#boxGit:not([open]) { display: none; }
 #help { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 0; background: #15161b; color: #e7e9ee; border: 1px solid #2a2d35; border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, .7); }
 #help[open] { display: flex; flex-direction: column; }
 #help::backdrop { background: rgba(5, 6, 8, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -271,40 +278,52 @@ pywebview</textarea>
   <button id="copyErr" class="alt" hidden>Copier l'erreur pour l'IA</button>
 </section>
 </main>
-<button id="helpBtn" type="button" aria-label="Aide : comment utiliser Bexe" title="Aide">?</button>
+<nav id="topIcons" aria-label="Raccourcis">
+  <button id="gitBtn" class="ico" type="button" aria-label="Connexion GitHub" title="Connexion GitHub">🔗</button>
+  <button id="topList" class="ico" type="button" aria-label="Mes projets" title="Mes projets">📂</button>
+  <button id="topNew" class="ico" type="button" aria-label="Nouveau projet" title="Nouveau projet">✨</button>
+  <button id="helpBtn" class="ico" type="button" aria-label="Aide : comment utiliser Bexe" title="Aide">?</button>
+</nav>
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="help-head">
     <strong id="helpTitle">Comment utiliser Bexe</strong>
     <button id="helpClose" class="alt" type="button" aria-label="Fermer">✕</button>
   </div>
   <div class="help-body">
+    <h3>🔝 Les icônes du haut</h3>
+    <ul>
+      <li><b>🔗</b> : connexion GitHub. Point <b>rouge</b> = token manquant, point <b>vert</b> = token enregistré.</li>
+      <li><b>📂</b> : tes projets Bexe, avec le dernier EXE à télécharger.</li>
+      <li><b>✨</b> : nouveau projet (vide les champs).</li>
+      <li><b>?</b> : cette aide.</li>
+    </ul>
     <h3>🔗 Avant tout</h3>
     <ol>
-      <li>Ouvre <b>Connexion GitHub</b> et colle ton token (classic, cases <b>repo</b> et <b>workflow</b>).</li>
+      <li>Touche <b>🔗</b> et colle ton token (classic, cases <b>repo</b> et <b>workflow</b>).</li>
       <li><b>Dépôt public</b> : téléchargement direct, mais code visible de tous. Décoche-le pour un projet client ou privé.</li>
     </ol>
     <h3>🐍 Application Python</h3>
     <ol>
-      <li>Écris le nom de l'application : son dépôt est créé tout seul.</li>
+      <li><b>✨</b>, puis écris le nom de l'application : son dépôt est créé tout seul.</li>
       <li><b>💬 Demande IA</b>, puis colle le prompt à ton IA.</li>
       <li>Copie sa réponse, puis <b>📥 Réponse IA</b> : les champs se remplissent.</li>
       <li><b>🚀 Créer l'EXE</b>, puis <b>Télécharger</b>.</li>
     </ol>
     <h3>🌐 Site web depuis un dépôt</h3>
     <ol>
-      <li>Choisis <b>🌐 Site web</b>, puis <b>📦 Mes dépôts</b>.</li>
+      <li><b>✨</b>, puis <b>🌐 Site web</b> et <b>📦 Mes dépôts</b>.</li>
       <li>Choisis le dépôt : le dossier, le nom (…-PC) et le titre se remplissent.</li>
       <li>Vérifie la ligne ✅, puis <b>🚀 Créer l'EXE</b>.</li>
     </ol>
     <p>Le nom doit être différent de celui du dépôt du site, qui n'est jamais modifié.</p>
     <h3>🌐 Site web collé</h3>
     <ol>
-      <li><b>🌐 Site web</b>, puis <b>📋 Coller le HTML</b>.</li>
+      <li><b>✨</b>, puis <b>🌐 Site web</b> et <b>📋 Coller le HTML</b>.</li>
       <li>Colle la page complète dans <b>Code HTML</b>, puis <b>🚀 Créer l'EXE</b>.</li>
     </ol>
     <h3>📂 Modifier un projet</h3>
     <ol>
-      <li><b>📂 Mes projets</b>, puis <b>Ouvrir</b>.</li>
+      <li>Touche <b>📂</b>, puis <b>Ouvrir</b> sur le projet.</li>
       <li>Python : écris le changement, puis <b>Demande IA</b> → <b>Réponse IA</b>.</li>
       <li>Site web : rien à faire, la dernière version du site est reprise.</li>
       <li><b>🚀 Créer l'EXE</b>.</li>
@@ -2199,6 +2218,27 @@ $('helpClose').addEventListener('click', () => {
 $('help').addEventListener('click', event => {
   if (event.target === $('help')) $('helpClose').click();
 });
+// Point vert : token présent ; icône en surbrillance : panneau GitHub ouvert
+function refreshTopIcons() {
+  $('gitBtn').classList.toggle('on', Boolean($('token').value.trim()));
+  $('gitBtn').classList.toggle('active', $('boxGit').open);
+}
+$('gitBtn').addEventListener('click', () => {
+  $('boxGit').open = !$('boxGit').open;
+  if ($('boxGit').open) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => $('token').focus(), 200);
+  }
+});
+$('topList').addEventListener('click', () => {
+  if ($('token').value.trim()) $('boxGit').open = false;
+  $('listBtn').click();
+  $('projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('topNew').addEventListener('click', () => $('newBtn').click());
+$('boxGit').addEventListener('toggle', refreshTopIcons);
+$('token').addEventListener('input', refreshTopIcons);
+refreshTopIcons();
 </script>
 <!-- mastercode:modules:start -->
 <script>
