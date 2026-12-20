@@ -1775,6 +1775,15 @@ Architecture :
 - Utilise webview.start(private_mode=False).
 - Sélection de fichiers ou dossiers : boîtes de dialogue pywebview, jamais de chemin écrit en dur.
 
+Fenêtre et mise en page (Windows est souvent réglé à 125 % ou 150 %) :
+- La zone affichée peut être plus petite que width et height. Mise en page en vw, vh, %, min(), clamp() et flex : jamais de taille fixe en px pour les éléments principaux. Rien d'important ne doit pouvoir être coupé, surtout pas un bouton.
+- Élément rond ou carré : aspect-ratio: 1 et flex-shrink: 0. Rangée de boutons : flex: 1 1 0 et min-width: 0.
+- Petite fenêtre : au démarrage, le JS envoie window.innerWidth et window.innerHeight à une méthode Api ; si la zone est plus petite que prévu, Python agrandit la fenêtre une seule fois avec window.resize() dans la même proportion.
+- Fenêtre sans bordure (frameless) : jamais easy_drag=True (le curseur se décale avec la mise à l'échelle). Déplacement en Python avec ctypes : méthode Api start_drag() appelée au mousedown (hors boutons), qui boucle tant que GetAsyncKeyState(VK_LBUTTON) & 0x8000 (VK_RBUTTON si GetSystemMetrics(SM_SWAPBUTTON)), avec GetCursorPos, GetWindowRect et SetWindowPos (SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE). Garde la fenêtre dans la zone utile de l'écran (MonitorFromPoint + GetMonitorInfoW, rcWork) et aimante-la aux bords. start_drag renvoie si la fenêtre a bougé : sinon, c'est un clic.
+- Handle de fenêtre : window.native.Handle (ToInt64), sinon FindWindowW. Déclare argtypes et restype de chaque fonction ctypes (HWND en wintypes.HWND, jamais int).
+- Position mémorisée et restaurée avec GetWindowRect et SetWindowPos (pixels physiques), jamais avec x et y de create_window, et toujours ramenée dans un écran visible.
+- Prévois toujours un moyen de fermer la fenêtre et de la retrouver (bouton, zone de notification).
+
 Robustesse :
 - Chaque fonction de Api attrape ses erreurs et renvoie {"ok": true, "data": ...} ou {"ok": false, "error": "..."}. L'interface affiche l'erreur avec un bouton pour la copier.
 - Données et réglages dans %APPDATA%/${name}, jamais à côté du script ni dans le dossier temporaire.
