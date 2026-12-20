@@ -1675,25 +1675,28 @@ function repairServers(py, notes) {
   return py;
 }
 // Répare une réponse IA mal formée au lieu de la refuser. Renvoie la liste des corrections.
+// Réponse partielle : une section absente n'est ni réparée ni modifiée, on lit le champ actuel.
 function repairAI(result) {
   const NL = String.fromCharCode(10);
   const notes = [];
   const holder = '{{HTML_PAGE}}';
-  const pasted = result.PYTHON + (result.HTML ? result.HTML : '');
-  result.PYTHON = repairPaste(result.PYTHON);
-  if (result.HTML) result.HTML = repairPaste(result.HTML);
-  if (pasted !== result.PYTHON + (result.HTML ? result.HTML : '')) notes.push('barres verticales rétablies (collage abîmé)');
-  let py = result.PYTHON;
+  const hasPy = 'PYTHON' in result;
+  const hasHtml = 'HTML' in result;
+  const pasted = (hasPy ? result.PYTHON : '') + (hasHtml && result.HTML ? result.HTML : '');
+  if (hasPy) result.PYTHON = repairPaste(result.PYTHON);
+  if (hasHtml && result.HTML) result.HTML = repairPaste(result.HTML);
+  if (pasted !== (hasPy ? result.PYTHON : '') + (hasHtml && result.HTML ? result.HTML : '')) notes.push('barres verticales rétablies (collage abîmé)');
+  let py = hasPy ? result.PYTHON : $('py').value;
   for (const quote of ['"' + '"' + '"', "'" + "'" + "'", '"', "'"]) {
     const wrapped = quote + holder + quote;
-    if (py.includes(wrapped)) {
+    if (hasPy && py.includes(wrapped)) {
       py = py.split(wrapped).join(holder);
       notes.push('guillemets retirés autour de ' + holder);
     }
   }
-  const html = result.HTML ? result.HTML : '';
+  const html = hasHtml ? (result.HTML || '') : $('html').value;
   const hasLine = py.split(NL).some(line => line.trim().startsWith('HTML_PAGE') && line.includes('='));
-  if (html.trim() && !py.includes(holder) && !hasLine) {
+  if (hasPy && html.trim() && !py.includes(holder) && !hasLine) {
     py = insertAfterImports(py, 'HTML_PAGE = ' + holder);
     notes.push('ligne HTML_PAGE = ' + holder + ' ajoutée au Python');
   }
@@ -1701,7 +1704,7 @@ function repairAI(result) {
     result.HTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body></body></html>';
     notes.push('section HTML vide : page vide ajoutée');
   }
-  result.PYTHON = repairServers(py, notes);
+  if (hasPy) result.PYTHON = repairServers(py, notes);
   return notes;
 }
 
@@ -1727,7 +1730,7 @@ function parseAI(text) {
 
   const result = {};
   for (const name in raw) result[name] = cleanSection(raw[name]);
-  if (!result.PYTHON) throw new Error('Le code Python est absent.');
+  if ('PYTHON' in result ? !result.PYTHON : !$('py').value.trim()) throw new Error('Le code Python est absent.');
   lastRepairs = repairAI(result);
   for (const name in AI_CHECKS) {
     if (name in result && !/^(oui|non)$/i.test(result[name].trim())) throw new Error(name + ' doit valoir oui ou non.');
@@ -1997,6 +2000,8 @@ $('askAI').addEventListener('click', async () => {
     const change = $('change').value.trim();
     prompt = `Nous faisons évoluer une application existante.
 ${change ? 'Ce que je veux changer (ne change rien d\'autre) : ' + change : 'Reprends-la telle quelle, sans rien changer.'}
+
+Réponse partielle autorisée : ne donne QUE les sections BEXE qui changent, chacune COMPLÈTE. Une section absente reste inchangée chez moi. Si tu modifies le Python et qu'il faut une nouvelle bibliothèque, donne aussi BIBLIOTHEQUES (liste complète). Termine toujours par === BEXE:FIN ===.
 
 ${currentCode()}
 
